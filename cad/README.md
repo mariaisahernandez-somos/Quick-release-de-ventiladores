@@ -7,7 +7,7 @@ Revisión del 10 de diciembre de 2026, tras la revisión del concepto A con el e
 3. El quick release es del **módulo completo**: carcasa, 5 ventiladores, persianas y pleno salen como una sola pieza de repuesto.
 4. El módulo se sujeta y se libera **desde los extremos laterales**, para que el técnico tenga acceso con el equipo instalado en el poste.
 
-El concepto A (un módulo por ventilador) sigue en el historial de git, en el commit `fbbbf9c`.
+El concepto A (un módulo por ventilador) sigue en el historial de git, en el commit `fbbbf9c`. Su vista explosionada está en `img/09_explosionada_concepto_A.png`.
 
 ![Ensamble](img/01_ensamble.png)
 ![Módulo afuera](img/02_modulo_afuera.png)
