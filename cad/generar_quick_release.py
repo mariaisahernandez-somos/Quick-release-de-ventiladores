@@ -200,6 +200,32 @@ def make_housing():
     return b
 
 
+# Unión marco frontal / cuerpo trasero: tornillos M3 desde el frente con
+# insertos roscados en el cuerpo trasero.
+JOINT_SCREWS = ([(x, Z_TOP - 3.0) for x in (8, 86, 215, 344, W - 8)] +
+                [(x, Z_BOT + 2.5) for x in (86, 215, 344)])
+
+
+def split_housing(h):
+    """Parte la carcasa justo detrás de los ventiladores.
+
+    Marco frontal: placa con rejillas y los 5 alojamientos abiertos por detrás,
+    manijas y tramo delantero de los rieles. Los ventiladores entran por detrás
+    y se fijan con los pasadores antivibración.
+    Cuerpo trasero: mampara con persianas, pleno, trabas, pulsadores y tramo
+    trasero de los rieles.
+    """
+    front_region = box(0, W, Y_FR - 20, Y_BH0, Z_BOT - 10, Z_TOP + 5).union(
+        box(-20, W + 20, Y_FR - 1, Y_BH0, Z_BOT - 1, 25))
+    front = h.intersect(front_region)
+    rear = h.cut(front_region)
+    for x, z in JOINT_SCREWS:
+        front = front.cut(cyl_y(x, z, 3.4, Y_FR - 1, Y_BH0 + 1))
+        front = front.cut(cyl_y(x, z, 6.0, Y_FR - 1, Y_FR + 3))   # avellanado
+        rear = rear.cut(cyl_y(x, z, 4.0, Y_BH0 - 1, Y_BH0 + 8))   # inserto M3
+    return front, rear
+
+
 def make_slats():
     z0, z1, h, _ = slat_layout()
     out = []
@@ -303,9 +329,10 @@ def make_heatsink_ref():
 
 
 # --------------------------------------------------------------------------
-def module_assembly(name, housing, slats, gasket, plug, loc=None):
+def module_assembly(name, front, rear, slats, gasket, plug, loc=None):
     m = cq.Assembly(name=name, loc=loc)
-    m.add(housing, name="carcasa_modulo", color=cq.Color(0.15, 0.15, 0.17))
+    m.add(front, name="marco_frontal", color=cq.Color(0.15, 0.15, 0.17))
+    m.add(rear, name="cuerpo_trasero", color=cq.Color(0.28, 0.28, 0.3))
     for k, s in enumerate(slats):
         m.add(s, name=f"lama_{k + 1}", color=cq.Color(0.6, 0.8, 0.95, 0.7))
     m.add(gasket, name="empaque_salida", color=cq.Color(0.05, 0.05, 0.05))
@@ -321,6 +348,7 @@ def module_assembly(name, housing, slats, gasket, plug, loc=None):
 
 def main():
     housing = make_housing()
+    front, rear = split_housing(housing)
     slats = make_slats()
     gasket = make_outlet_gasket()
     rl, rr = make_receiver("L"), make_receiver("R")
@@ -328,7 +356,8 @@ def main():
     hs = make_heatsink_ref()
 
     parts = {
-        "01_carcasa_modulo": housing,
+        "01a_marco_frontal": front,
+        "01b_cuerpo_trasero": rear,
         "02_lama_persiana": slats[0],
         "03_empaque_salida": gasket,
         "04_receptor_izquierdo": rl,
@@ -337,7 +366,7 @@ def main():
     for name, wp in parts.items():
         cq.exporters.export(wp, os.path.join(OUT, f"{name}.step"))
 
-    module_assembly("modulo_ventiladores", housing, slats, gasket, plug).save(
+    module_assembly("modulo_ventiladores", front, rear, slats, gasket, plug).save(
         os.path.join(OUT, "10_modulo_completo_repuesto.step"))
 
     asm = cq.Assembly(name=f"F58HS_QR_modulo_{int(F)}mm_x{N}")
@@ -346,7 +375,7 @@ def main():
     asm.add(rl, name="receptor_izquierdo", color=cq.Color(0.92, 0.92, 0.9))
     asm.add(rr, name="receptor_derecho", color=cq.Color(0.92, 0.92, 0.9))
     asm.add(rec, name="receptaculo_flotante_ref", color=cq.Color(1, 0.85, 0.3))
-    asm.add(module_assembly("modulo_ventiladores", housing, slats, gasket, plug))
+    asm.add(module_assembly("modulo_ventiladores", front, rear, slats, gasket, plug))
     asm.save(os.path.join(OUT, "00_ensamble_completo.step"))
 
     print(f"Salida: {OUT}")
@@ -355,7 +384,8 @@ def main():
         bb = v.BoundingBox()
         print(f"  {name:24s} valido={v.isValid()} vol={v.Volume()/1000:7.1f} cm3 "
               f"bbox={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
-    checks = [("carcasa/receptor_izq", housing, rl),
+    checks = [("marco_frontal/cuerpo_trasero", front, rear),
+              ("carcasa/receptor_izq", housing, rl),
               ("carcasa/receptor_der", housing, rr),
               ("carcasa/disipador", housing, hs),
               ("receptores/disipador", rl.union(rr), hs),
@@ -367,6 +397,12 @@ def main():
     fans = [make_fan(xc) for xc in XC]
     checks += [(f"carcasa/ventilador_{i+1}", housing, f)
                for i, f in enumerate(fans)]
+    # Montaje: cada ventilador debe poder entrar por detrás del marco frontal
+    # (barrido en +Y desde su posición hasta salir del marco) sin tocarlo.
+    for i, f in enumerate(fans):
+        sweep = box(XC[i] - F / 2, XC[i] + F / 2, Y_FAN0, Y_BH0 + 30,
+                    ZC - F / 2, ZC + F / 2)
+        checks.append((f"montaje_ventilador_{i+1}_por_detras", front, sweep))
     checks += [(f"carcasa/lama_{k+1}", housing, s) for k, s in enumerate(slats)]
     bad = 0
     for nm, a, b in checks:
