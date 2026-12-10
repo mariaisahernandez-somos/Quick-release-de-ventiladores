@@ -31,6 +31,8 @@ El concepto A (un módulo por ventilador) sigue en el historial de git, en el co
 | --- | --- |
 | ![](img/03_extremo_izquierdo.png) | ![](img/04_extremo_derecho_conector.png) |
 
+![Vista explosionada con el nombre de cada pieza](img/08_explosionada_piezas.png)
+
 ### Montaje de los ventiladores (en taller)
 
 1. Poner cada ventilador en su alojamiento del marco frontal, entrando por detrás, con la flecha de flujo hacia las aletas.
