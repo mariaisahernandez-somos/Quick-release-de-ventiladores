@@ -10,6 +10,8 @@ El concepto B está adaptado a tres ventiladores comerciales. Hay un STEP por ve
 
 Ninguno de los tres es contrarrotante, así que el antirretorno son **dos ventiladores iguales en serie en cada posición**: si uno se detiene, el otro sigue empujando hacia las aletas (ver «Antirretorno»).
 
+También hay una versión de cada ventilador con **uno solo por posición y sin antirretorno**, para comparar (ver «Versiones con un solo ventilador por posición»).
+
 ## Revisiones
 
 - **10 de diciembre de 2026**, tras revisar el concepto A con el equipo:
@@ -24,6 +26,7 @@ Ninguno de los tres es contrarrotante, así que el antirretorno son **dos ventil
   - Tres ventiladores comerciales.
   - Antirretorno con dos ventiladores en serie.
   - Dos cables y dos conectores por posición.
+  - Versiones con un solo ventilador por posición, sin antirretorno, para comparar.
 
 El concepto A sigue en el historial de git, en el commit `fbbbf9c`. Su vista explosionada está en `img/09_explosionada_concepto_A.png`. La versión con contrarrotantes está en el commit `be98f81`, y sus STEP siguen en `step/F58HS_QR_modulo_*` (ver «Alternativas»).
 
@@ -107,7 +110,7 @@ El retorno es del orden del flujo de un ventilador sano o más, así que el anti
 
 - **Persianas de gravedad (lamas):** permiten un solo ventilador por posición, y son más baratas. Pero no encontré persianas comerciales para ventiladores DC de 60 u 80 mm (las comerciales empiezan en ductos de 100 mm), así que habría que fabricarlas. Además, tienen piezas móviles que se pueden pegar con polvo o humedad, frenan el flujo, y una lama pegada cerrada es una falla oculta. Se quitaron en una revisión anterior.
 - **Ventiladores contrarrotantes (versión anterior):** usan el mismo principio en un solo marco, con un cable por posición, pero exigen cambiar de referencia. Sus STEP siguen en `step/F58HS_QR_modulo_40mm_x5`, `..._60mm_x5` y `..._80mm_x4`.
-- **Sin antirretorno, solo compensación:** no cumple «sin recirculación».
+- **Sin antirretorno, solo compensación:** no cumple «sin recirculación». Sus STEP están en «Versiones con un solo ventilador por posición».
 
 ![Versión anterior: contrarrotante de 60 mm, corte por el centro del ventilador 1](img/CR_11_corte_60mm.png)
 
@@ -234,15 +237,47 @@ La tarjeta, los empaques y las demás posiciones no se mueven.
 | ![](img/11_corte_60mm_9WPA0612P4G001.png) | ![](img/11_corte_60mm_PFC0612DE-F00.png) | ![](img/11_corte_80mm_QFR0812UHEVN9.png) |
 | ![](img/13_cableado_60mm_9WPA0612P4G001.png) | ![](img/13_cableado_60mm_PFC0612DE-F00.png) | ![](img/13_cableado_80mm_QFR0812UHEVN9.png) |
 
+## Versiones con un solo ventilador por posición (sin antirretorno)
+
+| Ventilador | STEP | Ventiladores | Módulo: alto × fondo |
+| --- | --- | --- | --- |
+| 9WPA0612P4G001, 60 × 60 × 25 mm | `step/F58HS_QR_60mm_9WPA0612P4G001_sin_antirretorno.step` | 5 | 79 × 76 mm |
+| PFC0612DE-F00, 60 × 60 × 38 mm | `step/F58HS_QR_60mm_PFC0612DE-F00_sin_antirretorno.step` | 5 | 79 × 89 mm |
+| QFR0812UHEVN9, 80 × 80 × 38 mm | `step/F58HS_QR_80mm_QFR0812UHEVN9_sin_antirretorno.step` | 4 | 99 × 107 mm |
+
+- **Qué cambia:** cada posición lleva un ventilador, un empaque contra la mampara, un cable y un conector en la tarjeta. La tapa, la unión, los receptores y las trabas son los mismos. El módulo queda 27 mm más corto con la 9WPA y 40 mm más corto con la PFC y la QFR.
+- **Ventajas:**
+  - La mitad de ventiladores, cables y conectores.
+  - Módulo más corto y liviano.
+  - Consumo parecido al del par: 8.2–13.2 W (9WPA), 6.6–10.6 W (PFC) y 5.5–9.7 W (QFR), con los ventiladores al 53–62 %, 43–50 % y 46–56 %.
+- **Lo que se pierde:**
+  - **Retorno:** si un ventilador se detiene, se estima que por su hueco se devuelven 15–40 CFM con los de 60 mm y 27–70 CFM con el de 80 mm (ver «Antirretorno»). Es del orden del flujo de un ventilador sano o más, así que no cumple «sin recirculación» del brief.
+  - **Giro al revés:** el aire de los demás puede hacer girar al revés el ventilador detenido, y Sanyo Denki advierte que así puede no volver a arrancar.
+  - **Más compensación:** el controlador tiene que subir más la velocidad de los demás, para reponer el flujo del ventilador detenido y el que se devuelve por su hueco. Con las 2 fallas de la regla N-2 son dos huecos.
+- **Cableado:** un cable por posición, por una ranura de 4 × 4 mm. El recorrido es de unos 21 mm con la 9WPA y 34 mm con la PFC y la QFR; con holgura, los cables quedan de unos 50 y 65 mm.
+- **Conector blind-mate:** el STEP lleva el mismo bloque de referencia que con los pares, pero el conector puede ser más chico:
+  - **Señales:** alimentación, tierra, el PWM compartido y un tacómetro por ventilador: 8 señales con 5 ventiladores y 7 con 4.
+  - **Corriente:** a velocidad máxima pasan 4.7 A (9WPA), 7 A (PFC) o 4.6 A (QFR).
+  - **Vías:** con unos 5 A por vía, la alimentación y la tierra necesitan 2 vías cada una, así que alcanza un conector de 2 × 5 vías.
+
+| 9WPA0612P4G001, sin antirretorno | PFC0612DE-F00, sin antirretorno | QFR0812UHEVN9, sin antirretorno |
+| --- | --- | --- |
+| ![](img/10_ensamble_60mm_9WPA0612P4G001_sin_antirretorno.png) | ![](img/10_ensamble_60mm_PFC0612DE-F00_sin_antirretorno.png) | ![](img/10_ensamble_80mm_QFR0812UHEVN9_sin_antirretorno.png) |
+| ![](img/11_corte_60mm_9WPA0612P4G001_sin_antirretorno.png) | ![](img/11_corte_60mm_PFC0612DE-F00_sin_antirretorno.png) | ![](img/11_corte_80mm_QFR0812UHEVN9_sin_antirretorno.png) |
+| ![](img/13_cableado_60mm_9WPA0612P4G001_sin_antirretorno.png) | ![](img/13_cableado_60mm_PFC0612DE-F00_sin_antirretorno.png) | ![](img/13_cableado_80mm_QFR0812UHEVN9_sin_antirretorno.png) |
+
 ## Archivos
 
-Cada ventilador tiene un STEP del ensamble completo y una carpeta con sus piezas, con el mismo nombre:
+Cada versión tiene un STEP del ensamble completo y una carpeta con sus piezas, con el mismo nombre:
 
 | Archivo | Contenido |
 | --- | --- |
 | `step/F58HS_QR_60mm_9WPA0612P4G001.step` | Disipador de referencia, receptores y módulo instalado, con 9WPA0612P4G001 |
 | `step/F58HS_QR_60mm_PFC0612DE-F00.step` | Lo mismo, con PFC0612DE-F00 |
 | `step/F58HS_QR_80mm_QFR0812UHEVN9.step` | Lo mismo, con QFR0812UHEVN9 |
+| `step/F58HS_QR_60mm_9WPA0612P4G001_sin_antirretorno.step` | Un 9WPA0612P4G001 por posición, sin antirretorno |
+| `step/F58HS_QR_60mm_PFC0612DE-F00_sin_antirretorno.step` | Un PFC0612DE-F00 por posición, sin antirretorno |
+| `step/F58HS_QR_80mm_QFR0812UHEVN9_sin_antirretorno.step` | Un QFR0812UHEVN9 por posición, sin antirretorno |
 
 Cada carpeta (por ejemplo `step/F58HS_QR_60mm_9WPA0612P4G001/`) tiene:
 
@@ -250,13 +285,13 @@ Cada carpeta (por ejemplo `step/F58HS_QR_60mm_9WPA0612P4G001/`) tiene:
 | --- | --- |
 | `01a_tapa_frontal.step` | Tapa frontal: rejillas, números y manijas |
 | `01b_cuerpo.step` | Cuerpo: alojamientos, mampara, pleno, rieles, trabas, ranuras de cables y canal de la tarjeta |
-| `02_empaque_ventilador.step` | Empaque antivibración (comercial, van dos por posición) |
+| `02_empaque_ventilador.step` | Empaque antivibración comercial: dos por posición con el par, uno sin antirretorno |
 | `03_empaque_salida.step` | Empaque de la cara de salida |
 | `04_receptor_izquierdo.step` / `05_receptor_derecho.step` | Receptores fijos al disipador |
 | `06_tarjeta_ventiladores_ref.step` | Tarjeta de ventiladores con sus conectores y el conector blind-mate, como referencia para diseñar el circuito impreso |
 | `10_modulo_completo_repuesto.step` | Módulo de repuesto completo: tapa, cuerpo, ventiladores, empaques, tarjeta, cables, tornillos y conector |
 
-En los ensambles, cada ventilador lleva su posición y su letra en el nombre, por ejemplo `ventilador_9WPA0612P4G001_1A_ref`. El ventilador, los conectores y el disipador son referencias simplificadas.
+En los ensambles, cada ventilador lleva su posición y su letra en el nombre, por ejemplo `ventilador_9WPA0612P4G001_1A_ref`. Sin antirretorno lleva solo la posición, por ejemplo `ventilador_9WPA0612P4G001_1_ref`. El ventilador, los conectores y el disipador son referencias simplificadas.
 
 ## Regenerar
 
@@ -272,7 +307,13 @@ python3 cad/generar_quick_release.py PFC0612DE-F00
 python3 cad/generar_quick_release.py QFR0812UHEVN9
 ```
 
-Sin argumentos genera la versión con 9WPA0612P4G001. Con un tamaño y una cantidad, genera la versión con contrarrotantes, por ejemplo `60 5`. Con un tercer argumento usa un ventilador estándar de ese fondo, sin antirretorno, por ejemplo `60 5 25`.
+Para la versión con un solo ventilador por posición y sin antirretorno, se agrega `sin_antirretorno` después de la referencia:
+
+```bash
+python3 cad/generar_quick_release.py 9WPA0612P4G001 sin_antirretorno
+```
+
+Sin argumentos genera la versión con 9WPA0612P4G001 en pares. Con un tamaño y una cantidad, genera la versión con contrarrotantes, por ejemplo `60 5`. Con un tercer argumento usa un ventilador estándar de ese fondo, sin antirretorno, por ejemplo `60 5 25`.
 
 El script hace estas revisiones:
 
@@ -282,7 +323,7 @@ El script hace estas revisiones:
 - **Cables:** ninguno choca con el cuerpo, la tarjeta, los ventiladores, los empaques, la zona de aire del alojamiento, el plano de la unión ni los tornillos.
 - **Tornillos y sólidos:** cada tornillo rosca en material y cada pieza es un solo sólido.
 
-Ningún caso interfiere: 173 revisiones con cada ventilador de 60 mm y 142 con el de 80 mm.
+Ningún caso interfiere. Con los pares hay 173 revisiones con cada ventilador de 60 mm y 142 con el de 80 mm; sin antirretorno hay 83 y 70.
 
 Aparte, se midió la distancia mínima de cada cable a todas las piezas, sin operaciones booleanas:
 
@@ -295,9 +336,11 @@ Aparte, se midió la distancia mínima de cada cable a todas las piezas, sin ope
 | Cables y cuerpo | 0.9 mm |
 | Cables y tornillos | 4 mm |
 
+Sin antirretorno, cada cable queda al menos a 0.9 mm del cuerpo, 1.0 mm de la zona de aire, 1.2 mm de la tarjeta, 1.7 mm de su ventilador y 6 mm de los tornillos. El conector del cable queda a 0.6 mm del cuerpo.
+
 ## Supuestos y puntos abiertos
 
-- **Ventiladores:** hay que cotizarlos. Son 10 (u 8) por módulo en lugar de 5, y hay que confirmar el peso del módulo y que su fondo cabe en el gabinete. La decisión de tamaño y cantidad es el 18 de diciembre.
+- **Ventiladores:** hay que cotizarlos. Con los pares son 10 (u 8) por módulo; sin antirretorno, 5 (o 4). Hay que confirmar el peso del módulo y que su fondo cabe en el gabinete. La decisión de tamaño y cantidad es el 18 de diciembre.
 - **QFR0812UHEVN9:** no encontré la hoja de datos del sufijo VN9. Hay que confirmar con Delta sus datos, su grado IP y su disponibilidad.
 - **Grado IP y temperatura:** solo la 9WPA0612P4G001 es IP68, como los ventiladores del reporte térmico. La PFC0612DE-F00 no tiene grado IP y opera solo hasta 60 °C.
 - **12 V o 48 V:** los tres son de 12 V. Si la unidad de potencia es de 48 V, la tarjeta necesita un convertidor a 12 V.
@@ -305,7 +348,7 @@ Aparte, se midió la distancia mínima de cada cable a todas las piezas, sin ope
 - **Salida y largo del cable:** el modelo supone que el cable sale por la esquina inferior derecha, del lado de salida del aire. Hay que confirmarlo con el ventilador elegido y ajustar la ranura. También hay que pedir el cable corto con su conector, o cortarlo y crimparlo en el taller.
 - **PWM en 0 % o abierto:** hay que confirmar qué hace cada ventilador en esos dos casos, para que una falla del control no los detenga todos.
 - **Corriente del blind-mate:** se debe elegir el conector con la corriente a velocidad máxima de la tabla, no con la de operación normal.
-- **Compresión de los empaques:** el modelo muestra los dos empaques de cada posición sin comprimir. En el piloto hay que ajustar el fondo del alojamiento para que la tapa los comprima un 20–30 %.
+- **Compresión de los empaques:** el modelo muestra los empaques sin comprimir. En el piloto hay que ajustar el fondo del alojamiento para que la tapa los comprima un 20–30 %.
 - **Vibración:** dos ventiladores iguales a velocidades parecidas pueden producir batimiento. El empaque del medio lo aísla, pero hay que medir ruido y vibración en el piloto. Si la tapa suena, se puede poner un tercer empaque igual por delante, con 2 mm más de fondo.
 - **Paredes de 9 mm arriba y abajo del cuerpo:** para inyección hay que vaciarlas y dejar paredes de 2.5 mm. Para el piloto impreso se pueden dejar con relleno parcial.
 - **Fabricación:** la tapa mide 430 mm y el cuerpo 454 mm con los rieles, así que para el piloto hay que imprimirlos en 2 o 3 tramos o usar una impresora grande. En serie se pueden inyectar.
@@ -318,6 +361,7 @@ Aparte, se midió la distancia mínima de cada cable a todas las piezas, sin ope
   - Ruido, vibración y sello de los empaques.
   - Retorno con un ventilador detenido y con los dos de un par detenidos.
   - Que un ventilador detenido vuelva a arrancar con su compañero girando.
+  - Si se elige la versión sin antirretorno: el retorno con uno y con dos ventiladores detenidos, y que el detenido vuelva a arrancar con los demás girando.
 
 ## Fuentes de los datos
 

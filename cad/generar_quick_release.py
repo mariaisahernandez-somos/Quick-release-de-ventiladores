@@ -43,6 +43,9 @@ Uso:
   python3 generar_quick_release.py 9WPA0612P4G001   # 5 posiciones x 2 de 60x60x25
   python3 generar_quick_release.py PFC0612DE-F00    # 5 posiciones x 2 de 60x60x38
   python3 generar_quick_release.py QFR0812UHEVN9    # 4 posiciones x 2 de 80x80x38
+  python3 generar_quick_release.py 9WPA0612P4G001 sin_antirretorno
+                                  # 5 posiciones x 1, sin antirretorno (igual
+                                  # con las otras dos referencias)
   python3 generar_quick_release.py 60 5             # 5 contrarrotantes de 60 mm
   python3 generar_quick_release.py 60 5 25          # 5 estándar de 25 mm de fondo
                                                     # (sin antirretorno)
@@ -71,7 +74,11 @@ if not ARGS or ARGS[0] in CATALOGO:
     F, FD, N = (float(CATALOGO[REF]["F"]), CATALOGO[REF]["FD"],
                 CATALOGO[REF]["N"])
     CR = False
-    NF = 2                   # ventiladores en serie por posición (antirretorno)
+    # Ventiladores en serie por posición: 2 (antirretorno) o 1 (sin antirretorno)
+    if len(ARGS) > 1 and ARGS[1] != "sin_antirretorno":
+        sys.exit(f"Segundo argumento no reconocido: {ARGS[1]} "
+                 "(el único válido es sin_antirretorno)")
+    NF = 1 if len(ARGS) > 1 else 2
 else:
     REF = None
     F = float(ARGS[0])                                  # lado del ventilador
@@ -160,7 +167,7 @@ RECEP = (W + 0.3, W + 7.2, Y_PL1, Y_PL1 + 8.5, Z_PL0 - 0.3, Z_PL1 + 0.3)
 STEP_DIR = os.environ.get("QR_STEP_DIR") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "step")
 if REF:
-    BASE = f"F58HS_QR_{int(F)}mm_{REF}"
+    BASE = f"F58HS_QR_{int(F)}mm_{REF}" + ("" if NF > 1 else "_sin_antirretorno")
     MAIN_STEP = os.path.join(STEP_DIR, f"{BASE}.step")   # archivo principal
 else:
     suffix = "" if CR else f"_e{int(FD)}"
@@ -611,7 +618,8 @@ def main():
     print(f"Salida: {MAIN_STEP}")
     print(f"  Piezas: {OUT}")
     if REF:
-        print(f"  Ventiladores: {N} posiciones x {NF} {REF} en serie "
+        modo = "en serie" if NF > 1 else "sin antirretorno"
+        print(f"  Ventiladores: {N} posiciones x {NF} {REF} {modo} "
               f"({CATALOGO[REF]['desc']}, {int(F)}x{int(F)}x{FD:g} mm), "
               f"{N * NF} en total")
     else:
