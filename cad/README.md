@@ -14,9 +14,13 @@ El concepto A (un módulo por ventilador) sigue en el historial de git, en el co
 
 ## Cómo funciona
 
-- **Carcasa del módulo, en dos piezas** unidas con tornillos M3 de cabeza cilíndrica (ISO 4762) y tuercas M3 (ISO 4032):
+- **Carcasa del módulo, en dos piezas** unidas con tornillos autorroscantes para plástico, sin tuercas (ver «Unión de las dos piezas»):
   - **Marco frontal (`01a_marco_frontal`):** placa con rejillas de dedos, número y orificio para LED por ventilador, manijas y tramo delantero de los rieles. Los alojamientos de ventilador están abiertos por detrás. Los tornillos entran por el frente y la cabeza queda en un avellanado.
-  - **Cuerpo trasero (`01b_cuerpo_trasero`):** pared trasera con una abertura libre por ventilador, pleno unificado hasta la boca de 430 × 24 mm, trabas con pulsadores, tramo trasero de los rieles y una ranura por tuerca. Las ranuras se abren por la cara superior (fila de arriba) o la inferior (fila de abajo): la tuerca se deja caer, no puede girar y el tornillo la atrapa. No hacen falta insertos ni herramientas especiales.
+  - **Cuerpo trasero (`01b_cuerpo_trasero`):** pared trasera con una abertura libre por ventilador, pleno unificado hasta la boca de 430 × 24 mm, trabas con pulsadores, tramo trasero de los rieles, agujeros piloto para los tornillos, 2 pines de centrado y un rebaje de 0.2 mm donde se aloja la lámina antirretorno.
+- **Lámina antirretorno (`02_lamina_antirretorno`).** Evita que, si un ventilador se detiene, el aire de los demás se devuelva por su abertura en vez de ir a las aletas. Es una sola lámina de PET (poliéster tipo Mylar®) de 0.19 mm, troquelada, con una aleta por ventilador cortada en U y con la bisagra arriba. Queda atrapada entre el marco frontal y el cuerpo trasero, sin piezas adicionales:
+  - **Ventilador funcionando:** el aire empuja la aleta y la abre hacia el pleno. Se verificó que cada aleta puede abrir 60° sin tocar el cuerpo trasero.
+  - **Ventilador detenido:** la presión del pleno empuja la aleta contra la cara trasera del ventilador y cierra el paso.
+  - **Por qué una lámina y no una persiana comprada:** no encontré persianas antirretorno de catálogo para ventiladores DC de 40 o 60 mm; las comerciales empiezan en 80–100 mm y son para ductos. La aleta de película de poliéster es la solución usual en servidores con ventiladores redundantes. La materia prima es estándar (rollo de PET de 0.19 mm) y cualquier proveedor de troquelado la corta desde el STEP o un DXF.
 - **Empaque de salida (`03_empaque_salida`).** Es una espuma EPDM de 1 mm en la cara de salida, comprimida contra el frente de la lámina, las aletas y la tapa.
 - **Receptores laterales (`04_receptor_izquierdo`, `05_receptor_derecho`).** Son dos piezas fijas que abrazan los extremos del disipador, con pestañas M3 bajo la lámina y sobre la tapa. Cada una tiene:
   - **Ranura de riel** a distinta altura en cada lado, para que el módulo no entre al revés.
@@ -37,7 +41,23 @@ El concepto A (un módulo por ventilador) sigue en el historial de git, en el co
 1. Poner cada ventilador en su alojamiento del marco frontal, entrando por detrás, con la flecha de flujo hacia las aletas.
 2. Fijarlo con los 4 pasadores de goma desde el frente, a través de la placa.
 3. Conectar los cables al arnés interno que va al conector del extremo derecho.
-4. Poner las tuercas M3 en sus ranuras del cuerpo trasero, cerrar con el marco frontal y apretar los tornillos desde el frente. Conviene una junta delgada o un cordón de silicona entre las dos piezas para evitar fugas.
+4. Poner la lámina antirretorno sobre los 2 pines de centrado del cuerpo trasero, con las bisagras de las aletas arriba.
+5. Cerrar con el marco frontal: los pines entran en sus agujeros y alinean las dos piezas y la lámina.
+6. Apretar los tornillos desde el frente con un destornillador Torx T10. Todos son iguales.
+
+### Unión de las dos piezas
+
+| Tamaño | Tornillos | Largo | Rosca en el cuerpo trasero |
+| --- | --- | --- | --- |
+| 40 mm × 5 | 8 | 30 mm | 9.5 mm |
+| 60 mm × 5 | 8 | 35 mm | 9.5 mm |
+| 80 mm × 4 | 7 | 35 mm | 9.5 mm |
+
+- **Tornillo:** autorroscante para termoplástico con rosca de 30°, d = 3 mm, cabeza cilíndrica Torx T10 (tipo EJOT PT® K30 o Delta PT® 30, o equivalente). Rosca directo en un agujero piloto de 2.5 mm: no lleva tuercas ni insertos.
+- **Distribución:** uno en cada esquina y uno entre cada par de ventiladores, alternando arriba y abajo. Antes eran 10 tornillos con 10 tuercas en 40 y 60 mm, y 8 con 8 tuercas en 80 mm.
+- **Centrado:** 2 pines de Ø4 mm del cuerpo trasero alinean las piezas y la lámina antes de atornillar, así no hay que sostener nada mientras se aprieta.
+- **Material alrededor:** el script verifica que cada tornillo tenga material alrededor de la rosca en todo su largo.
+- **Torque y reapriete:** el apriete se debe validar en el material del piloto. El tornillo PT aguanta varios desarmes si se vuelve a meter en la misma rosca. Si se esperan muchos cambios de ventilador en taller, se pueden poner insertos de latón M3 de inserción en caliente en los mismos agujeros, con tornillos M3 normales.
 
 Para cambiar un ventilador de un módulo que se retiró del poste, se quitan los tornillos de la unión, se cambia el ventilador y el módulo vuelve al inventario de repuestos.
 
@@ -52,9 +72,9 @@ El mismo script genera el concepto B para 40, 60 y 80 mm. Cada tamaño tiene su 
 
 | Ventilador | Cantidad | Carpeta | Alto del módulo | Fondo del módulo (sin manijas) | Unión |
 | --- | --- | --- | --- | --- | --- |
-| 40 × 40 × 20 mm | 5 | `F58HS_QR_modulo_40mm_x5` | 59 mm | 64.5 mm | 10 tornillos M3 × 30 + 10 tuercas |
-| 60 × 60 × 25 mm | 5 | `F58HS_QR_modulo_60mm_x5` | 79 mm | 80.5 mm | 10 tornillos M3 × 35 + 10 tuercas |
-| 80 × 80 × 25 mm | 4 | `F58HS_QR_modulo_80mm_x4` | 99 mm | 98.5 mm | 8 tornillos M3 × 35 + 8 tuercas |
+| 40 × 40 × 20 mm | 5 | `F58HS_QR_modulo_40mm_x5` | 59 mm | 64.5 mm | 8 tornillos PT 3 × 30 |
+| 60 × 60 × 25 mm | 5 | `F58HS_QR_modulo_60mm_x5` | 79 mm | 80.5 mm | 8 tornillos PT 3 × 35 |
+| 80 × 80 × 25 mm | 4 | `F58HS_QR_modulo_80mm_x4` | 99 mm | 98.5 mm | 7 tornillos PT 3 × 35 |
 
 - **80 mm va con 4 ventiladores:** 5 de 80 mm caben en 430 mm, pero con paredes de 5 mm entre ellos y sin espacio para el número y el LED. La cantidad se cambia con el segundo argumento del script.
 - **La transición crece con el ventilador** para que sus paredes no pasen de unos 30 grados: 23 mm para 40 mm, 34 mm para 60 mm y 52 mm para 80 mm.
@@ -65,7 +85,9 @@ El mismo script genera el concepto B para 40, 60 y 80 mm. Cada tamaño tiene su 
 | ![](img/10_ensamble_60mm.png) | ![](img/10_ensamble_80mm.png) |
 | ![](img/11_corte_60mm.png) | ![](img/11_corte_80mm.png) |
 
-![Unión con tornillo y tuerca (80 mm)](img/12_union_tornillo_tuerca_80mm.png)
+![Unión: tornillo arriba y pin de centrado abajo (60 mm)](img/12_union_tornillo_60mm.png)
+
+![Lámina antirretorno vista desde el pleno, con una aleta abierta (40 mm)](img/13_aletas_antirretorno_40mm.png)
 
 ## Archivos
 
@@ -75,10 +97,11 @@ El mismo script genera el concepto B para 40, 60 y 80 mm. Cada tamaño tiene su 
 | --- | --- |
 | `00_ensamble_completo.step` | Disipador de referencia, receptores y módulo instalado |
 | `01a_marco_frontal.step` | Marco frontal: rejillas, alojamientos de ventilador, manijas |
-| `01b_cuerpo_trasero.step` | Cuerpo trasero: pleno, trabas y rieles |
+| `01b_cuerpo_trasero.step` | Cuerpo trasero: pleno, trabas, rieles y pines de centrado |
+| `02_lamina_antirretorno.step` | Lámina antirretorno de PET (troquelado) |
 | `03_empaque_salida.step` | Empaque de la cara de salida |
 | `04_receptor_izquierdo.step` / `05_receptor_derecho.step` | Receptores fijos al disipador |
-| `10_modulo_completo_repuesto.step` | Módulo de repuesto completo: carcasa, ventiladores, empaque, pasadores, tornillos, tuercas y conector |
+| `10_modulo_completo_repuesto.step` | Módulo de repuesto completo: carcasa, ventiladores, lámina antirretorno, empaque, pasadores, tornillos y conector |
 
 El ventilador, el conector y el disipador son referencias simplificadas.
 
@@ -98,11 +121,11 @@ python3 cad/generar_quick_release.py 60 5
 python3 cad/generar_quick_release.py 80 4
 ```
 
-El script revisa que no haya interferencias entre la carcasa, los receptores, el disipador, los ventiladores y el conector. También verifica que cada ventilador pueda entrar por detrás del marco frontal sin tocarlo, que tornillos y tuercas no choquen y que cada pieza sea un solo sólido. Ningún caso interfiere: 60 revisiones con 40 mm, 60 con 60 mm y 50 con 80 mm.
+El script revisa que no haya interferencias entre la carcasa, los receptores, el disipador, los ventiladores y el conector. También verifica que cada ventilador pueda entrar por detrás del marco frontal sin tocarlo, que la lámina no choque con nada, que cada aleta abra 60° libre, que cada tornillo rosque en material y que cada pieza sea un solo sólido. Ningún caso interfiere: 48 revisiones con 40 mm, 48 con 60 mm y 42 con 80 mm.
 
 ## Supuestos y puntos abiertos
 
-- **Sin persianas antirretorno.** Se quitaron las lamas el 11-dic-2026. Con el pleno unificado, si un ventilador se detiene, parte del aire de los demás se devuelve por su abertura y sale por su rejilla. El brief pedía evitar la recirculación, así que hay que validar con el equipo térmico cuánto cae el flujo con un ventilador detenido, o resolverlo de otra forma (por ejemplo, alarma por tacómetro y cambio rápido del módulo).
+- **Lámina antirretorno por validar en prototipo.** Hay que medir que las aletas abran bien con la presión de los ventiladores elegidos, que no vibren ni hagan ruido, y cuánto aire se fuga con una aleta cerrada. El espesor puede ir de 0.125 a 0.25 mm según el resultado. El PET debe ser apto para la temperatura del aire de salida y, si da el sol, estabilizado UV.
 
 - **Ancho total de 454 mm.** Los receptores sobresalen 12 mm por cada lado del disipador de 430 mm. Hay que confirmar que hay ese espacio en el gabinete; si no, se pueden meter dentro de los 430 mm, sacrificando los canales de aletas de los extremos.
 - **Se pierde todo el flujo durante el cambio.** Según el reporte térmico Rev A, con todos los ventiladores detenidos el SFP más caliente tarda 19 minutos en hacer la mitad de su subida y se estabiliza dentro del límite absoluto, así que un cambio de 2 minutos no debería comprometerlo. Hay que confirmarlo con el equipo térmico.

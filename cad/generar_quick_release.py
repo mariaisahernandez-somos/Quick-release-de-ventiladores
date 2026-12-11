@@ -11,8 +11,9 @@ Cambios frente al concepto A (revisión del 10-dic-2026):
      atornillados a los lados del disipador, con riel, traba de clic y,
      en el derecho, el conector blind-mate.
 
-Sin persianas antirretorno (retiradas el 11-dic-2026): con el pleno unificado,
-un ventilador detenido deja un camino de retorno del aire por su abertura.
+Antirretorno: una lámina de PET comercial troquelada con una aleta por
+ventilador, atrapada entre el marco frontal y el cuerpo trasero. Si un
+ventilador se detiene, su aleta se cierra y el aire de los demás no se devuelve.
 
 Sistema de coordenadas (mm):
   X = a lo largo del lado de los SFP (0 ... 430)
@@ -47,7 +48,7 @@ P = W / N                # paso entre ventiladores
 XC = [P * (i + 0.5) for i in range(N)]
 
 HALF = F / 2 + 4         # semialto del módulo alrededor del ventilador
-WALL = 5.5               # pared superior e inferior (aloja tornillo y tuerca M3)
+WALL = 5.5               # pared superior e inferior (aloja los tornillos)
 Z_BOT = ZC - HALF - WALL
 Z_TOP = ZC + HALF + WALL
 
@@ -59,7 +60,7 @@ Y_TAP = -4.0             # fin de la transición
 # Transición con paredes a ~30 grados como máximo (mínimo 23 mm)
 L_TAPER = max(23.0, round(1.75 * (DIN + 0.5 - H_T / 2)))
 Y_STR = Y_TAP - L_TAPER  # fin del tramo recto
-Y_BH1 = Y_STR - 12.0     # tramo recto: aloja tornillos y tuercas de unión
+Y_BH1 = Y_STR - 12.0     # tramo recto: aloja la rosca de los tornillos
 Y_BH0 = Y_BH1 - 2.0      # mampara trasera de los ventiladores
 Y_FAN1 = Y_BH0 - 0.5     # cara trasera del ventilador
 Y_FAN0 = Y_FAN1 - FD
@@ -149,8 +150,9 @@ def make_housing():
                 b = b.cut(cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 4.5,
                                 Y_FR - 1, Y_FAN0 + 0.1))
         # Mampara: abertura libre de cada ventilador hacia el pleno
-        b = b.cut(box(xc - DIN + 1.5, xc + DIN - 1.5, Y_BH0 - 0.1, Y_BH1 + 0.1,
-                      ZC - DIN + 1.5, ZC + DIN - 1.5))
+        # (del tamaño del alojamiento, para que la aleta antirretorno gire)
+        b = b.cut(box(xc - fp, xc + fp, Y_BH0 - 0.1, Y_BH1 + 0.1,
+                      ZC - fp, ZC + fp))
         # Número de posición y LED de falla por ventilador
         num = (cq.Workplane("XZ", origin=(0, Y_FR, 0))
                .text(str(XC.index(xc) + 1), 7, -0.6, halign="center",
@@ -189,21 +191,34 @@ def make_housing():
     return b
 
 
-# Unión marco frontal / cuerpo trasero: tornillo M3 de cabeza cilíndrica
-# (ISO 4762) desde el frente, en un avellanado del marco, y tuerca hexagonal M3
-# (ISO 4032) en una ranura del cuerpo trasero. La ranura se abre por la cara
-# superior (fila de arriba) o inferior (fila de abajo): la tuerca se deja caer
-# en ella, no puede girar y el tornillo la atrapa.
+# Unión marco frontal / cuerpo trasero: tornillos autorroscantes para
+# termoplástico (rosca de 30°, tipo EJOT PT® K30 / Delta PT® 30, d = 3 mm,
+# cabeza cilíndrica Torx T10) desde el frente, en un avellanado del marco.
+# Roscan directo en un agujero piloto del cuerpo trasero: sin tuercas, sin
+# insertos, una sola herramienta y todos del mismo largo.
+# Distribución: 4 esquinas + uno entre cada par de ventiladores, alternando
+# arriba y abajo. Dos pines de centrado del cuerpo trasero entran en el marco
+# y alinean las dos piezas y la lámina antirretorno antes de atornillar.
 _MID = [P * (i + 1) for i in range(N - 1)]       # entre ventiladores
 Z_JT = ZC + F / 2 + 6.0                          # eje de la fila superior
 Z_JB = ZC - F / 2 - 6.0                          # eje de la fila inferior
-JOINT_SCREWS = ([(x, Z_JT, +1) for x in [8.0] + _MID + [W - 8.0]] +
-                [(x, Z_JB, -1) for x in _MID])
-CB_D, CB_H = 6.0, 3.2          # avellanado para cabeza M3 (5.5 x 3 mm)
-NUT_AF, NUT_T = 5.5, 2.4       # tuerca M3: entre caras y espesor
-Y_NUT = Y_BH0 + 6.0            # centro de la tuerca en el cuerpo trasero
-_need = (Y_NUT + NUT_T / 2 + 1.5) - (Y_FR + CB_H)
-SCREW_L = next(L for L in (20, 25, 30, 35, 40, 45) if L >= _need)
+JOINT_SCREWS = [(x, z) for x in (8.0, W - 8.0) for z in (Z_JT, Z_JB)]
+JOINT_SCREWS += [(x, Z_JT if i % 2 == 0 else Z_JB) for i, x in enumerate(_MID)]
+LOCATORS = [(_MID[0], Z_JB if 0 % 2 == 0 else Z_JT),
+            (_MID[-1], Z_JB if (len(_MID) - 1) % 2 == 0 else Z_JT)]
+PIN_D, PIN_L = 4.0, 4.0        # pin de centrado (en el marco: agujero de 4.2)
+CB_D, CB_H = 6.5, 3.2          # avellanado para cabeza de 6 mm
+PILOT_D = 2.5                  # agujero piloto (0.8 d, termoplásticos rígidos)
+FILM_T = 0.19                  # lámina antirretorno de PET (comercial)
+FILM_POCKET = 0.2              # rebaje en el cuerpo trasero que la aloja
+_grip = (Y_BH0 + FILM_POCKET) - (Y_FR + CB_H)
+SCREW_L = next(L for L in (25, 30, 35, 40, 45) if L - _grip >= 7.5)
+ENGAGE = SCREW_L - _grip       # largo roscado en el cuerpo trasero
+# Aleta: bisagra en el borde superior de la abertura, cubre el ventilador
+FLAP_X = F / 2 - 0.5           # semiancho de la aleta
+FLAP_Z1 = ZC + F / 2 + 0.5     # línea de bisagra
+FLAP_Z0 = ZC - F / 2 + 0.5     # borde inferior de la aleta
+SLIT = 0.5                     # ancho del corte en U
 
 
 def split_housing(h):
@@ -213,43 +228,63 @@ def split_housing(h):
     manijas y tramo delantero de los rieles. Los ventiladores entran por detrás
     y se fijan con los pasadores antivibración.
     Cuerpo trasero: mampara, pleno, trabas, pulsadores, tramo
-    trasero de los rieles y ranuras para las tuercas de unión.
+    trasero de los rieles, agujeros piloto y pines de centrado.
     """
     front_region = box(0, W, Y_FR - 20, Y_BH0, Z_BOT - 10, Z_TOP + 5).union(
         box(-20, W + 20, Y_FR - 1, Y_BH0, Z_BOT - 1, LATCH_Z[0] - 2))
     front = h.intersect(front_region)
     rear = h.cut(front_region)
-    for x, z, side in JOINT_SCREWS:
+    # Rebaje para la lámina antirretorno en la cara del cuerpo trasero
+    rear = rear.cut(box(0.3, W - 0.3, Y_BH0 - 0.1, Y_BH0 + FILM_POCKET,
+                        Z_BOT + 0.3, Z_TOP - 0.3))
+    for x, z in JOINT_SCREWS:
         front = front.cut(cyl_y(x, z, 3.4, Y_FR - 1, Y_BH0 + 1))
         front = front.cut(cyl_y(x, z, CB_D, Y_FR - 1, Y_FR + CB_H))
-        rear = rear.cut(cyl_y(x, z, 3.4, Y_BH0 - 1, Y_NUT + 5))
-        # Ranura de la tuerca, abierta hacia afuera (arriba o abajo)
-        hw, ht = NUT_AF / 2 + 0.2, NUT_T / 2 + 0.25
-        corner = NUT_AF / 3 ** 0.5 + 0.15         # medio ancho entre vértices
-        if side > 0:
-            rear = rear.cut(box(x - hw, x + hw, Y_NUT - ht, Y_NUT + ht,
-                                z - corner, Z_TOP + 1))
-        else:
-            rear = rear.cut(box(x - hw, x + hw, Y_NUT - ht, Y_NUT + ht,
-                                Z_BOT - 1, z + corner))
+        rear = rear.cut(cyl_y(x, z, PILOT_D, Y_BH0 - 1,
+                              Y_BH0 + FILM_POCKET + ENGAGE + 1.5))
+    for x, z in LOCATORS:
+        front = front.cut(cyl_y(x, z, PIN_D + 0.2, Y_BH0 - PIN_L - 0.5,
+                                Y_BH0 + 1))
+        rear = rear.union(cyl_y(x, z, PIN_D, Y_BH0 - PIN_L,
+                                Y_BH0 + FILM_POCKET + 0.5))
     return front, rear
 
 
 def make_joint_hardware():
-    """Tornillos M3 y tuercas de la unión (referencia, comerciales)."""
-    screws, nuts = [], []
+    """Tornillos autorroscantes de la unión (referencia, comerciales)."""
     y_head = Y_FR + CB_H
-    for x, z, _ in JOINT_SCREWS:
-        sc = cyl_y(x, z, 5.5, y_head - 3.0, y_head).union(
-            cyl_y(x, z, 3.0, y_head, y_head + SCREW_L))
-        screws.append(sc)
-        nut = (cq.Workplane("XZ", origin=(0, Y_NUT - NUT_T / 2, 0))
-               .polygon(6, NUT_AF * 2 / 3 ** 0.5).extrude(-NUT_T)
-               .rotate((0, 0, 0), (0, 1, 0), 30)
-               .translate((x, 0, z)))
-        nut = nut.cut(cyl_y(x, z, 3.0, Y_NUT - 2, Y_NUT + 2))
-        nuts.append(nut)
-    return screws, nuts
+    return [cyl_y(x, z, 6.0, y_head - 2.4, y_head).union(
+            cyl_y(x, z, 2.4, y_head, y_head + SCREW_L))
+            for x, z in JOINT_SCREWS]
+
+
+def make_film():
+    """Lámina antirretorno: PET de 0.19 mm troquelado, una por módulo.
+
+    Queda atrapada entre el marco frontal y el cuerpo trasero. Cada ventilador
+    tiene una aleta cortada en U con bisagra arriba: el aire del ventilador la
+    abre hacia el pleno; si el ventilador se detiene, la contrapresión del
+    pleno la apoya contra la cara trasera del ventilador y cierra el paso.
+    """
+    y0, y1 = Y_BH0 + FILM_POCKET - FILM_T, Y_BH0 + FILM_POCKET
+    f = box(0.5, W - 0.5, y0, y1, Z_BOT + 0.5, Z_TOP - 0.5)
+    for xc in XC:
+        f = f.cut(box(xc - FLAP_X - SLIT, xc + FLAP_X + SLIT, y0 - 1, y1 + 1,
+                      FLAP_Z0 - SLIT, FLAP_Z1))
+        f = f.union(box(xc - FLAP_X, xc + FLAP_X, y0, y1, FLAP_Z0, FLAP_Z1 + 0.1))
+        f = f.cut(cyl_y(xc, FLAP_Z1, 1.0, y0 - 1, y1 + 1))  # alivio de bisagra
+    for x, z in JOINT_SCREWS:
+        f = f.cut(cyl_y(x, z, 3.6, y0 - 1, y1 + 1))
+    for x, z in LOCATORS:
+        f = f.cut(cyl_y(x, z, PIN_D + 0.1, y0 - 1, y1 + 1))
+    return f
+
+
+def make_flap_open(xc, ang=60):
+    """Una aleta abierta ang grados (para revisar que gire libre)."""
+    y0, y1 = Y_BH0 + FILM_POCKET - FILM_T, Y_BH0 + FILM_POCKET
+    fl = box(xc - FLAP_X, xc + FLAP_X, y0, y1, FLAP_Z0, FLAP_Z1 - 0.5)
+    return fl.rotate((0, y1, FLAP_Z1), (1, y1, FLAP_Z1), ang)
 
 
 def make_outlet_gasket():
@@ -341,17 +376,16 @@ def make_heatsink_ref():
 
 
 # --------------------------------------------------------------------------
-def module_assembly(name, front, rear, gasket, plug, loc=None):
+def module_assembly(name, front, rear, film, gasket, plug, loc=None):
     m = cq.Assembly(name=name, loc=loc)
     m.add(front, name="marco_frontal", color=cq.Color(0.15, 0.15, 0.17))
     m.add(rear, name="cuerpo_trasero", color=cq.Color(0.28, 0.28, 0.3))
+    m.add(film, name="lamina_antirretorno", color=cq.Color(0.85, 0.6, 0.2, 0.6))
     m.add(gasket, name="empaque_salida", color=cq.Color(0.05, 0.05, 0.05))
     m.add(plug, name="conector_macho_ref", color=cq.Color(1, 0.85, 0.3))
-    screws, nuts = make_joint_hardware()
-    for j, (sc, nt) in enumerate(zip(screws, nuts)):
-        m.add(sc, name=f"tornillo_M3x{SCREW_L}_{j + 1}",
+    for j, sc in enumerate(make_joint_hardware()):
+        m.add(sc, name=f"tornillo_PT_3x{SCREW_L}_{j + 1}",
               color=cq.Color(0.75, 0.75, 0.78))
-        m.add(nt, name=f"tuerca_M3_{j + 1}", color=cq.Color(0.75, 0.75, 0.78))
     for i, xc in enumerate(XC):
         m.add(make_fan(xc), name=f"ventilador_{i + 1}_ref",
               color=cq.Color(0.4, 0.4, 0.45))
@@ -364,6 +398,7 @@ def module_assembly(name, front, rear, gasket, plug, loc=None):
 def main():
     housing = make_housing()
     front, rear = split_housing(housing)
+    film = make_film()
     gasket = make_outlet_gasket()
     rl, rr = make_receiver("L"), make_receiver("R")
     plug, rec = make_plug(), make_receptacle()
@@ -372,6 +407,7 @@ def main():
     parts = {
         "01a_marco_frontal": front,
         "01b_cuerpo_trasero": rear,
+        "02_lamina_antirretorno": film,
         "03_empaque_salida": gasket,
         "04_receptor_izquierdo": rl,
         "05_receptor_derecho": rr,
@@ -379,7 +415,7 @@ def main():
     for name, wp in parts.items():
         cq.exporters.export(wp, os.path.join(OUT, f"{name}.step"))
 
-    module_assembly("modulo_ventiladores", front, rear, gasket, plug).save(
+    module_assembly("modulo_ventiladores", front, rear, film, gasket, plug).save(
         os.path.join(OUT, "10_modulo_completo_repuesto.step"))
 
     asm = cq.Assembly(name=f"F58HS_QR_modulo_{int(F)}mm_x{N}")
@@ -388,12 +424,12 @@ def main():
     asm.add(rl, name="receptor_izquierdo", color=cq.Color(0.92, 0.92, 0.9))
     asm.add(rr, name="receptor_derecho", color=cq.Color(0.92, 0.92, 0.9))
     asm.add(rec, name="receptaculo_flotante_ref", color=cq.Color(1, 0.85, 0.3))
-    asm.add(module_assembly("modulo_ventiladores", front, rear, gasket, plug))
+    asm.add(module_assembly("modulo_ventiladores", front, rear, film, gasket, plug))
     asm.save(os.path.join(OUT, "00_ensamble_completo.step"))
 
     print(f"Salida: {OUT}")
-    print(f"  Unión: {len(JOINT_SCREWS)} tornillos M3x{SCREW_L} ISO 4762 + "
-          f"{len(JOINT_SCREWS)} tuercas M3 ISO 4032")
+    print(f"  Unión: {len(JOINT_SCREWS)} tornillos autorroscantes PT 3x{SCREW_L} "
+          f"(roscado {ENGAGE:.1f} mm) + {len(LOCATORS)} pines de centrado")
     for name, wp in parts.items():
         v = wp.val()
         bb = v.BoundingBox()
@@ -402,13 +438,21 @@ def main():
             print(f"  AVISO {name}: {ns} solidos separados (deberia ser 1)")
         print(f"  {name:24s} valido={v.isValid()} vol={v.Volume()/1000:7.1f} cm3 "
               f"bbox={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
-    screws, nuts = make_joint_hardware()
-    checks = [("marco_frontal/cuerpo_trasero", front, rear)]
-    for j, (sc, nt) in enumerate(zip(screws, nuts)):
+    screws = make_joint_hardware()
+    checks = [("marco_frontal/cuerpo_trasero", front, rear),
+              ("lamina/marco_frontal", film, front),
+              ("lamina/cuerpo_trasero", film, rear)]
+    for j, sc in enumerate(screws):
         checks += [(f"tornillo_{j+1}/marco", sc, front),
-                   (f"tornillo_{j+1}/cuerpo", sc, rear),
-                   (f"tuerca_{j+1}/cuerpo", nt, rear),
-                   (f"tuerca_{j+1}/tornillo", nt, sc)]
+                   (f"tornillo_{j+1}/lamina", sc, film)]
+        # el tornillo debe roscar en material (cruza el piloto, no un hueco)
+        ring = cyl_y(JOINT_SCREWS[j][0], JOINT_SCREWS[j][1], 5.5,
+                     Y_BH0 + FILM_POCKET + 0.5, Y_FR + CB_H + SCREW_L).cut(
+                         cyl_y(JOINT_SCREWS[j][0], JOINT_SCREWS[j][1], 2.6,
+                               Y_BH0, 0))
+        mat = ring.intersect(rear).val().Volume() / ring.val().Volume()
+        if mat < 0.97:
+            print(f"  AVISO tornillo_{j+1}: solo {mat:.0%} de material alrededor")
     checks += [
               ("carcasa/receptor_izq", housing, rl),
               ("carcasa/receptor_der", housing, rr),
@@ -420,6 +464,10 @@ def main():
               ("conector/receptaculo", plug, rec),
               ("empaque/receptores", gasket, rl.union(rr))]
     fans = [make_fan(xc) for xc in XC]
+    checks += [(f"lamina/ventilador_{i+1}", film, f) for i, f in enumerate(fans)]
+    # Cada aleta debe poder abrir 60° sin tocar el cuerpo trasero
+    checks += [(f"aleta_{i+1}_abierta_60/cuerpo", make_flap_open(xc), rear)
+               for i, xc in enumerate(XC)]
     checks += [(f"carcasa/ventilador_{i+1}", housing, f)
                for i, f in enumerate(fans)]
     # Montaje: cada ventilador debe poder entrar por detrás del marco frontal
