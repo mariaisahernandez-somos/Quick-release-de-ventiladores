@@ -1,20 +1,33 @@
 # F58-HS: quick release del módulo de ventiladores (concepto B)
 
-Revisión del 10 de diciembre de 2026, tras la revisión del concepto A con el equipo:
+El concepto B está adaptado a tres ventiladores comerciales. Hay un STEP por ventilador, con su tamaño y su referencia en el nombre:
 
-1. La salida de aire hacia las aletas es **un solo pleno de 430 mm**, sin divisiones por ventilador.
-2. Son **5 ventiladores de 40 mm** (paso de 86 mm).
-3. El quick release es del **módulo completo**: carcasa, 5 ventiladores y pleno salen como una sola pieza de repuesto.
-4. El módulo se sujeta y se libera **desde los extremos laterales**, para que el técnico tenga acceso con el equipo instalado en el poste.
+| Ventilador | STEP | Ventiladores | Módulo: alto × fondo |
+| --- | --- | --- | --- |
+| Sanyo Denki 9WPA0612P4G001, 60 × 60 × 25 mm | `step/F58HS_QR_60mm_9WPA0612P4G001.step` | 10: 5 posiciones × 2 | 79 × 103 mm |
+| Delta PFC0612DE-F00, 60 × 60 × 38 mm | `step/F58HS_QR_60mm_PFC0612DE-F00.step` | 10: 5 posiciones × 2 | 79 × 129 mm |
+| Delta QFR0812UHEVN9, 80 × 80 × 38 mm | `step/F58HS_QR_80mm_QFR0812UHEVN9.step` | 8: 4 posiciones × 2 | 99 × 147 mm |
 
-Revisión del 11 de diciembre de 2026:
+Ninguno de los tres es contrarrotante, así que el antirretorno son **dos ventiladores iguales en serie en cada posición**: si uno se detiene, el otro sigue empujando hacia las aletas (ver «Antirretorno»).
 
-- **Antirretorno con ventiladores contrarrotantes** comerciales, sin piezas móviles en el flujo. Se quita la lámina de PET (ver «Antirretorno»).
-- **Carcasa en tapa frontal y cuerpo:** el pleno queda en una sola pieza, sin uniones por donde se fugue el aire.
-- **Cableado en una tarjeta de ventiladores**, fuera del aire y fuera de la unión.
-- **Menos piezas:** salen los 20 pasadores de goma, los 2 pines de centrado y los orificios para LED. Los tornillos bajan a 12 mm y son los mismos para todos los tamaños.
+## Revisiones
 
-El concepto A (un módulo por ventilador) sigue en el historial de git, en el commit `fbbbf9c`. Su vista explosionada está en `img/09_explosionada_concepto_A.png`.
+- **10 de diciembre de 2026**, tras revisar el concepto A con el equipo:
+  - La salida hacia las aletas es un solo pleno de 430 mm.
+  - El quick release es del módulo completo.
+  - El módulo se sujeta y se libera desde los extremos laterales, para que el técnico tenga acceso con el equipo en el poste.
+- **11 de diciembre**:
+  - Carcasa en dos piezas, tapa frontal y cuerpo.
+  - Tarjeta de ventiladores y tornillos PT 3 × 12.
+  - Antirretorno con ventiladores contrarrotantes, en lugar de la lámina de PET.
+- **11 de diciembre, esta versión**:
+  - Tres ventiladores comerciales.
+  - Antirretorno con dos ventiladores en serie.
+  - Dos cables y dos conectores por posición.
+
+El concepto A sigue en el historial de git, en el commit `fbbbf9c`. Su vista explosionada está en `img/09_explosionada_concepto_A.png`. La versión con contrarrotantes está en el commit `be98f81`, y sus STEP siguen en `step/F58HS_QR_modulo_*` (ver «Alternativas»).
+
+Las imágenes muestran la versión con 9WPA0612P4G001, salvo donde se indica.
 
 ![Ensamble](img/01_ensamble.png)
 ![Módulo afuera](img/02_modulo_afuera.png)
@@ -22,11 +35,11 @@ El concepto A (un módulo por ventilador) sigue en el historial de git, en el co
 ## Cómo funciona
 
 - **Carcasa del módulo, en dos piezas** unidas con tornillos autorroscantes para plástico, sin tuercas (ver «Unión de las dos piezas»):
-  - **Tapa frontal (`01a_tapa_frontal`):** placa de 3 mm con las rejillas de dedos, el número de cada ventilador y las manijas de los extremos. Aprieta los ventiladores contra su empaque y cierra el canal de la tarjeta.
-  - **Cuerpo (`01b_cuerpo`):** una sola pieza con los alojamientos de los ventiladores, la mampara con una salida redonda por ventilador, el pleno unificado hasta la boca de 430 × 24 mm, los rieles, las trabas con pulsador y el canal de la tarjeta.
-- **Ventiladores contrarrotantes**, comerciales: dos rotores en serie en cada posición. Son el antirretorno (ver «Antirretorno»).
-- **Empaque antivibración (`02_empaque_ventilador`).** Es una junta comercial de silicona o EPDM de 2 mm, una por ventilador, entre el ventilador y la mampara. Aísla la vibración y sella la salida de cada ventilador contra el pleno, así el aire no puede rodear el ventilador.
-- **Tarjeta de ventiladores (`06_tarjeta_ventiladores_ref`).** Es un circuito impreso en L con un conector por ventilador y el conector blind-mate (ver «Cableado»).
+  - **Tapa frontal (`01a_tapa_frontal`):** placa de 3 mm con las rejillas de dedos, el número de cada posición y las manijas de los extremos. Aprieta los ventiladores contra sus empaques y cierra el canal de la tarjeta.
+  - **Cuerpo (`01b_cuerpo`):** una sola pieza con los alojamientos de los ventiladores, la mampara con una salida redonda por posición, el pleno unificado hasta la boca de 430 × 24 mm, los rieles, las trabas con pulsador y el canal de la tarjeta.
+- **Dos ventiladores iguales en serie por posición:** el A adelante y el B atrás, con el mismo sentido de flujo, hacia las aletas. Son el antirretorno (ver «Antirretorno»).
+- **Empaque antivibración (`02_empaque_ventilador`).** Es una junta comercial de silicona o EPDM de 2 mm, y van dos por posición: una entre el A y el B, y otra entre el B y la mampara. Aísla la vibración y sella cada ventilador, así el aire no puede rodearlo.
+- **Tarjeta de ventiladores (`06_tarjeta_ventiladores_ref`).** Es un circuito impreso en L con dos conectores por posición (A y B) y el conector blind-mate (ver «Cableado»).
 - **Empaque de salida (`03_empaque_salida`).** Es una espuma EPDM de 1 mm en la cara de salida, comprimida contra la lámina de aluminio, las aletas y la tapa de las aletas.
 - **Receptores laterales (`04_receptor_izquierdo`, `05_receptor_derecho`).** Son dos piezas fijas que abrazan los extremos del disipador, con pestañas M3 bajo la lámina de aluminio y sobre la tapa de las aletas. Cada una tiene:
   - **Ranura de riel** a distinta altura en cada lado, para que el módulo no entre al revés.
@@ -43,193 +56,273 @@ El concepto A (un módulo por ventilador) sigue en el historial de git, en el co
 
 ![Vista explosionada con el nombre de cada pieza](img/08_explosionada_piezas.png)
 
-## Antirretorno: ventiladores contrarrotantes
+## Antirretorno: dos ventiladores en serie
 
-**Qué es.** Un ventilador contrarrotante (CR) tiene dos rotores en serie dentro de un mismo marco, girando en sentidos opuestos. Es un producto de catálogo, por ejemplo la serie San Ace CR de Sanyo Denki, y se usa en servidores y equipos de telecomunicaciones.
+**Qué es.** En cada posición van dos ventiladores iguales, uno detrás del otro, con un empaque de 2 mm entre ellos. Los dos empujan hacia las aletas. Es el mismo principio del contrarrotante, pero con ventiladores estándar, cada uno con su cable y su tacómetro.
 
-**Por qué evita el retorno.** Si un rotor se detiene, el otro sigue empujando aire hacia el pleno:
+**Por qué evita el retorno.** Si un ventilador se detiene, el otro sigue empujando aire hacia el pleno, así que esa posición no queda como un hueco abierto:
 
-- **Margen de presión:** a velocidad máxima, un solo rotor del CR de 60 mm llega a unos 500 Pa, muy por encima de los 30–50 Pa del pleno. A la velocidad normal llega a unos 55–70 Pa: sigue por encima del pleno, pero con poco margen, y por eso importa el refuerzo del controlador.
-- **Detección y refuerzo:** cada CR tiene un tacómetro por rotor, así que el controlador detecta la falla y sube la velocidad, como ya pide el brief. Como el PWM es compartido, también acelera el rotor sano de esa posición, y su presión crece con el cuadrado de la velocidad. El flujo de esa posición baja, pero no se invierte.
-- **Evidencia publicada:** en una patente de Google (US 10,542,634), un ventilador CR con un rotor dañado sigue sacando aire hacia adelante, de 2 a 3 veces menos que sus vecinos sanos.
+| Ventilador | Presión máxima del que queda, a la velocidad normal del par | A velocidad máxima | Presión del pleno |
+| --- | --- | --- | --- |
+| 9WPA0612P4G001 | 68 Pa | 268 Pa | 30–50 Pa |
+| PFC0612DE-F00 | 65 Pa | 398 Pa | 30–50 Pa |
+| QFR0812UHEVN9 | 47 Pa | 249 Pa | 30–50 Pa |
 
-**Por qué es lo más seguro contra atascos y lo mejor para el flujo.**
+- **Con los de 60 mm**, el ventilador que queda supera la presión del pleno aun antes de que el controlador reaccione.
+- **Con el QFR a 50 Pa** queda justo por debajo, así que depende del refuerzo del controlador durante los segundos que tarda en detectar la falla.
+- **Detección y refuerzo:** cada ventilador tiene su tacómetro, así que el controlador sabe cuál se detuvo, sube la velocidad y genera la alarma, como pide el brief. Como el PWM es compartido, también acelera al compañero del que falló.
+- **El ventilador detenido no gira al revés.** En paralelo, el aire de los demás puede hacer girar al revés un ventilador detenido, y Sanyo Denki advierte que así puede no volver a arrancar. En serie, el ventilador sano hace pasar aire hacia adelante por el detenido: si gira, gira en su sentido normal.
+
+**Por qué es lo más seguro contra atascos y bueno para el flujo.**
 
 - **Nada que se atasque:** no hay aletas, persianas ni otras piezas móviles en el aire, así que nada se pega, vibra, se rompe o se llena del polvo del poste.
-- **Sin pérdida adicional:** no hay que vencer una persiana para abrir paso.
-- **Ruta de aire limpia:** el aire va del ventilador al pleno por una salida redonda del tamaño del rotor, y luego por una transición de unos 30 grados hasta la boca de las aletas. El empaque sella cada ventilador, así que no hay fugas alrededor.
-
-**Corrección sobre la lámina de PET de la versión anterior.** La lámina de PET de 0.19 mm que propuse no funciona bien. Calculando la aleta como un voladizo con la presión del ventilador repartida, la flecha en la punta es:
-
-| Aleta | 15 Pa | 40 Pa | Resultado |
-| --- | --- | --- | --- |
-| 40 mm | 2.1 mm | 5.6 mm | Casi no abre: frena el ventilador |
-| 60 mm | 10.6 mm | 28.3 mm | Abre a medias |
-| 80 mm | 34 mm | más que su largo | Abre del todo pero aletea |
-
-Además, una aleta pegada cerrada es una falla oculta: el tacómetro marca normal pero no pasa aire. Solo había verificado que la aleta tuviera espacio para abrir, no que la presión alcanzara para abrirla. Por eso se quitó.
+- **Sin pérdida adicional:** no hay que vencer una persiana para abrir paso, y el empaque del medio deja el paso completo del ventilador.
+- **Más presión disponible:** en serie, las presiones de los dos ventiladores se suman. La suma es algo menor que el doble, porque el de atrás recibe el aire girando. Eso da margen si las aletas se ensucian.
+- **Ruta de aire limpia:** el aire va del par de ventiladores al pleno por una salida redonda del tamaño del rotor, y luego por una transición de unos 30 grados hasta la boca de las aletas. Los empaques sellan cada ventilador, así que no hay fugas alrededor.
 
 **Cuánto aire se devuelve sin antirretorno.** Modelando el ventilador detenido como un orificio, con 30–50 Pa en el pleno y la densidad del aire de Bogotá:
 
 | Ventilador | Retorno por un ventilador detenido | Flujo de un ventilador sano |
 | --- | --- | --- |
-| 40 mm | 6–16 CFM | 17 CFM |
 | 60 mm | 15–40 CFM | 17 CFM |
 | 80 mm | 27–70 CFM | 21 CFM |
 
 El retorno es del orden del flujo de un ventilador sano o más, así que el antirretorno sí hace falta.
 
-**Modelos y consumo.** Para 85 CFM en Bogotá (17 CFM por posición con 5 ventiladores, 21 CFM con 4) contra 30–50 Pa:
+**Consumo.** Para 85 CFM en Bogotá (17 CFM por posición con 5 posiciones, 21 CFM con 4) contra 30–50 Pa:
 
-| Tamaño | Modelo CR de referencia | Medidas | Velocidad | Consumo total estimado |
-| --- | --- | --- | --- | --- |
-| 40 mm × 5 | San Ace 9CRH0412P5J001 (12 V) | 40 × 40 × 56 mm | 55–57 % | 25–28 W |
-| 60 mm × 5 | San Ace 9CRA0612P0G001 (12 V) | 60 × 60 × 76 mm | 33–37 % | 5–7 W |
-| 80 mm × 4 | San Ace 9CRH0812P8G001 (12 V) o 9CRH0848P8G001 (48 V) | 80 × 80 × 80 mm | 19–22 % | 3–5 W |
+| Ventilador | Velocidad de cada uno | Consumo total con 2 en serie | Con 1 por posición, sin antirretorno |
+| --- | --- | --- | --- |
+| 9WPA0612P4G001 × 10 | 44–50 % | 9.7–14.2 W | 8.2–13.2 W |
+| PFC0612DE-F00 × 10 | 36–41 % | 7.6–11.2 W | 6.6–10.6 W |
+| QFR0812UHEVN9 × 8 | 37–43 % | 5.4–9.0 W | 5.5–9.7 W |
 
 - **Cómo se estimó:** con una curva de ventilador lineal y las leyes de afinidad. A baja velocidad el consumo real es algo mayor, así que es un mínimo.
-- **40 mm:** el único CR de 40 mm del catálogo es de muy alta presión. Gastaría unas 4 veces los 6 W de ventiladores del reporte térmico.
-- **60 mm:** queda dentro del presupuesto. **Es la opción recomendada.**
-- **80 mm:** está sobredimensionado. Giraría cerca de su velocidad mínima, donde un solo rotor apenas iguala la presión del pleno, así que dependería por completo del refuerzo del controlador. Además es pesado y profundo.
+- **Supuesto del par:** cada ventilador aporta la mitad de la presión. El de atrás recibe el aire girando y aporta algo menos, así que el par girará un poco más rápido de lo estimado. Hay que medirlo en el prototipo.
+- **El par gasta casi lo mismo que un ventilador solo:** cada uno gira más lento, y el consumo baja con el cubo de la velocidad.
+- **Velocidades:** quedan cerca del 40–60 % de operación normal que pide el brief.
+- **Presupuesto:** a 50 Pa, los tres pasan de los 6 W de ventiladores del reporte térmico, y solo el QFR entra a 30 Pa. Es por el ventilador, no por el par: con uno solo por posición también se pasan.
 
-**Alternativas que se descartaron:**
+**Alternativas:**
 
-- **Dos ventiladores estándar en serie por posición:** es el mismo principio, son más baratos y fáciles de conseguir, y cada uno tiene su cable. A cambio son 10 ventiladores, 10 cables y 10 conectores.
-- **Sin antirretorno, solo compensación:** no pierde presión ni agrega piezas, pero no cumple «sin recirculación».
+- **Persianas de gravedad (lamas):** permiten un solo ventilador por posición, y son más baratas. Pero no encontré persianas comerciales para ventiladores DC de 60 u 80 mm (las comerciales empiezan en ductos de 100 mm), así que habría que fabricarlas. Además, tienen piezas móviles que se pueden pegar con polvo o humedad, frenan el flujo, y una lama pegada cerrada es una falla oculta. Se quitaron en una revisión anterior.
+- **Ventiladores contrarrotantes (versión anterior):** usan el mismo principio en un solo marco, con un cable por posición, pero exigen cambiar de referencia. Sus STEP siguen en `step/F58HS_QR_modulo_40mm_x5`, `..._60mm_x5` y `..._80mm_x4`.
+- **Sin antirretorno, solo compensación:** no cumple «sin recirculación».
 
-**Lo que no cubre.** Si un ventilador CR pierde la alimentación completa por su cable o conector, se detienen los dos rotores y esa posición sí deja pasar aire de regreso. Para reducir ese riesgo, los cables son cortos, van en ranuras y se enchufan a una tarjeta, sin arnés suelto. El caso queda cubierto por la regla N-2 y la alarma del controlador.
+![Versión anterior: contrarrotante de 60 mm, corte por el centro del ventilador 1](img/CR_11_corte_60mm.png)
+
+**Lo que no cubre.**
+
+- **Los dos ventiladores de un par detenidos:** esa posición sí deja pasar aire de regreso, unas 0.7 veces lo que pasa por un ventilador detenido, porque son dos rotores quietos en serie.
+- **Probabilidad:** si las 2 fallas de la regla N-2 caen al azar, 1 de cada 9 veces caen en el mismo par, o 1 de cada 7 con 8 ventiladores.
+- **Detección:** el controlador lo reconoce porque los dos tacómetros de la posición marcan cero, y puede dar una alarma urgente.
+- **Validación pendiente:** hay que validar este caso con el equipo térmico.
+
+## Los tres ventiladores
+
+| | 9WPA0612P4G001 | PFC0612DE-F00 | QFR0812UHEVN9 |
+| --- | --- | --- | --- |
+| Fabricante | Sanyo Denki (San Ace 60W) | Delta | Delta |
+| Medidas | 60 × 60 × 25 mm | 60 × 60 × 38 mm | 80 × 80 × 38 mm |
+| Tensión | 12 V | 12 V | 12 V |
+| Corriente y potencia máximas | 0.93 A, 11.2 W | 1.4 A, 16.8 W | 1.15 A, 13.8 W * |
+| Velocidad máxima | 12 000 rpm | 12 000 rpm | 9 000 rpm * |
+| Flujo máximo | 53.7 CFM | 67.8 CFM | 105 CFM * |
+| Presión máxima | 357 Pa | 530 Pa | 332.5 Pa * |
+| Ruido | 56 dB(A) | 65.5 dB(A) | por confirmar |
+| Control | PWM y tacómetro, 4 hilos | PWM y tacómetro, 4 hilos | PWM y tacómetro * |
+| Protección | IP68 | sin grado IP | por confirmar |
+| Temperatura de operación | por confirmar | −10 a 60 °C | por confirmar |
+| Ventiladores en el módulo | 10 | 10 | 8 |
+| Corriente total a velocidad máxima | 9.3 A | 14 A | 9.2 A |
+
+\* Datos de la QFR0812UHE: no encontré la hoja de datos con el sufijo VN9.
+
+- **9WPA0612P4G001:**
+  - Ventajas: es la única con IP68, como los ventiladores del reporte térmico, y da el módulo más corto (103 mm).
+  - Desventaja: es la que más consume.
+- **PFC0612DE-F00:**
+  - Ventaja: es la de más presión, útil si las aletas se ensucian.
+  - Desventajas: no tiene grado IP, opera solo hasta 60 °C (el techo del brief) y es la que más corriente pide a velocidad máxima.
+- **QFR0812UHEVN9:**
+  - Ventajas: es la que menos consume y usa 8 ventiladores en vez de 10.
+  - Desventajas: da el módulo más grande, y con un ventilador detenido queda justa a 50 Pa.
+  - Hay que confirmar sus datos y su disponibilidad: la QFR0812UHE base está obsoleta.
+
+**Recomendación:** para un equipo en poste, la 9WPA0612P4G001, por el IP68 y el tamaño, si el consumo extra cabe en la unidad de potencia.
 
 ## Cableado
 
-![Cableado sin la tapa: cada cable baja por su ranura a su conector en la tarjeta (40 mm)](img/13_cableado_40mm.png)
+![Cableado sin la tapa: los dos cables de cada posición bajan por su ranura a sus conectores en la tarjeta](img/13_cableado_60mm_9WPA0612P4G001.png)
 
 - **Tarjeta de ventiladores en L.** Es un circuito impreso de 1.6 mm que va en un canal bajo los alojamientos, fuera del aire:
-  - **Conectores de ventilador:** uno polarizado por ventilador, justo debajo de su alojamiento y con el mismo número que la tapa.
+  - **Conectores de ventilador:** dos polarizados por posición, justo debajo de su alojamiento. Se marcan con el número de la tapa y la letra del ventilador (1A, 1B…).
   - **Conector blind-mate:** va soldado en una pestaña que llega al extremo derecho, donde lo recibe el receptáculo flotante del receptor.
   - **Pistas en vez de arnés:** no hay cables sueltos entre ventiladores ni empalmes.
-- **Cable de cada ventilador.** Es corto, de unos 80 mm con 40 mm, 100 mm con 60 mm y 105 mm con 80 mm. Sale por la esquina inferior derecha del ventilador, corre por una ranura de 4 × 4 mm en esa esquina del alojamiento, fuera del aire, y baja al canal junto a su conector.
-- **Poka-yoke de orientación.** La ranura solo está en la esquina inferior derecha. Con la flecha de flujo hacia las aletas, el cable cae en la ranura. En cualquier otra posición el cable queda pisado contra la pared, el ventilador no entra hasta el fondo y la tapa no cierra. Los conectores polarizados no se pueden enchufar al revés.
+- **Cable de cada ventilador.** Sale por la esquina inferior derecha del ventilador, del lado de salida del aire. Corre por una ranura de 4 mm de ancho y 6.7 mm de alto en esa esquina del alojamiento, fuera del aire, y baja al canal junto a su conector:
+  - **Dos niveles:** el cable del B va al fondo de la ranura y el del A encima, junto al costado de su ventilador, así que los cables no se cruzan.
+  - **La ranura no se ensancha ni se hace más honda:** tiene el mismo ancho y el mismo fondo que con un solo cable. Así conserva al menos 1.5 mm de pared contra el paso del conector blind-mate y 2.3 mm de piso sobre la pestaña de la tarjeta.
+  - **Ruta del B:** pasa por detrás del conector del A y llega al suyo, que está a la izquierda.
+  - **Largo:** el recorrido dentro del módulo es de unos 24 mm para el A y 67 mm para el B con la 9WPA, y de 37 y 93 mm con la PFC y la QFR. Con holgura para enchufar, quedan cables de unos 55 y 100 mm (9WPA) o 70 y 125 mm (PFC y QFR).
+- **Poka-yoke de orientación.** Cada cable solo cae en la ranura con la flecha de flujo hacia las aletas. En cualquier otra posición el cable queda pisado contra la pared, el ventilador no entra hasta el fondo y la tapa no cierra. Los conectores polarizados no se pueden enchufar al revés.
 - **Nada en la unión.** Ningún cable cruza el plano entre la tapa y el cuerpo, así que la tapa no puede pellizcar un cable al cerrar. El script lo verifica.
 - **La tarjeta no lleva tornillos.** La tapa la sostiene por delante, los tetones de los tornillos de abajo por encima, y la pestaña y el conector entran en sus ranuras del cuerpo.
-- **Conector blind-mate.** Lleva alimentación, tierra, PWM compartido y los 10 tacómetros (2 por ventilador CR): 13 señales, en un conector de 14 a 16 vías (por ejemplo Micro-Fit BMI de 2 × 8). Las vías que sobran se usan para repartir la corriente de alimentación.
+- **Conector blind-mate.** Lleva alimentación, tierra, el PWM compartido y un tacómetro por ventilador: 13 señales con 10 ventiladores y 11 con 8.
+  - **Corriente:** a velocidad máxima pasan 9.3 A (9WPA), 14 A (PFC) o 9.2 A (QFR).
+  - **Vías:** con unos 5 A por vía, la alimentación y la tierra necesitan 2 vías cada una, o 3 con la PFC. Queda un conector de 2 × 8 vías con la 9WPA, de 2 × 9 con la PFC y de 2 × 7 con la QFR, por ejemplo de la serie Micro-Fit BMI.
+  - Hay que confirmar la corriente por vía con la hoja del conector elegido.
 
-| Corte por la ranura del cable | Canal de la tarjeta, cortado bajo el piso de los alojamientos |
+| Corte por la ranura: el cable del B al fondo y el del A encima | Canal de la tarjeta, cortado bajo el piso de los alojamientos |
 | --- | --- |
-| ![](img/05_corte_ranura_cable.png) | ![](img/14_canal_tarjeta_40mm.png) |
+| ![](img/05_corte_ranura_cable.png) | ![](img/14_canal_tarjeta_60mm_9WPA0612P4G001.png) |
 
 ## Montaje de los ventiladores (en taller)
 
 1. Meter la tarjeta en su canal por el frente del cuerpo: la pestaña entra en su ranura y el conector blind-mate queda en su canal del extremo derecho.
-2. Poner el empaque de cada ventilador contra la mampara, en el fondo de su alojamiento.
-3. Meter cada ventilador por el frente, con la flecha de flujo hacia las aletas y el cable en la ranura de la esquina. Solo entra en esa posición.
-4. Enchufar cada cable en el conector que tiene debajo. Sin la tapa, el canal queda abierto al frente y se enchufa con los dedos.
-5. Poner la tapa y apretar los tornillos desde el frente con un destornillador Torx T10. Todos son iguales.
+2. Poner un empaque contra la mampara, en el fondo de cada alojamiento.
+3. Meter el ventilador B, con la flecha de flujo hacia las aletas y el cable al fondo de la ranura.
+4. Enchufar el cable del B en su conector, el de la izquierda, pasándolo por detrás del conector del A.
+5. Poner el segundo empaque contra el ventilador B.
+6. Meter el ventilador A, con la flecha hacia las aletas y el cable en la ranura, encima del cable del B.
+7. Enchufar el cable del A en su conector, el de la derecha. Sin la tapa, el canal queda abierto al frente y se enchufa con los dedos.
+8. Poner la tapa y apretar los tornillos desde el frente con un destornillador Torx T10. Todos son iguales.
 
-Para cambiar un ventilador de un módulo que se retiró del poste, se quitan los tornillos y la tapa, se desenchufa el ventilador, se cambia y se vuelve a cerrar. La tarjeta, los empaques y los demás ventiladores no se mueven.
+**Para cambiar un ventilador** de un módulo que se retiró del poste:
 
-![Montaje: tarjeta en su canal, ventiladores entrando por el frente y tapa](img/07_montaje_ventiladores.png)
+1. Quitar los tornillos y la tapa.
+2. Desenchufar y cambiar el ventilador. Para cambiar el B, primero hay que sacar el A.
+3. Volver a cerrar.
+
+La tarjeta, los empaques y las demás posiciones no se mueven.
+
+![Montaje: tarjeta en su canal, ventiladores B y A entrando por el frente con su empaque, y tapa](img/07_montaje_ventiladores.png)
 
 ### Unión de las dos piezas
 
-| Tamaño | Tornillos | Largo | Rosca en el cuerpo |
+| Ventilador | Tornillos | Largo | Rosca en el cuerpo |
 | --- | --- | --- | --- |
-| 40 mm × 5 | 8 | 12 mm | 9 mm |
-| 60 mm × 5 | 8 | 12 mm | 9 mm |
-| 80 mm × 4 | 7 | 12 mm | 9 mm |
+| 9WPA0612P4G001 | 8 | 12 mm | 9 mm |
+| PFC0612DE-F00 | 8 | 12 mm | 9 mm |
+| QFR0812UHEVN9 | 7 | 12 mm | 9 mm |
 
 - **Tornillo:** autorroscante para termoplástico con rosca de 30°, d = 3 mm, cabeza cilíndrica Torx T10 (tipo EJOT PT® K30 o Delta PT® 30, o equivalente). Rosca directo en un agujero piloto de 2.5 mm: no lleva tuercas ni insertos.
-- **Distribución:** dos en cada extremo, arriba y abajo, y uno entre cada par de ventiladores, alternando arriba y abajo. Los de abajo entran en tetones que pasan sobre la tarjeta, salvo el del extremo derecho, que va más arriba para dejar pasar la pestaña de la tarjeta.
-- **Más cortos que antes:** en la versión anterior eran de 30 y 35 mm porque atravesaban el marco frontal. Ahora la tapa tiene 3 mm, así que el tornillo es de 12 mm para los tres tamaños.
+- **Distribución:** van dos en cada extremo, arriba y abajo, y uno entre cada par de posiciones, alternando arriba y abajo. Los de abajo entran en tetones que pasan sobre la tarjeta, salvo el del extremo derecho, que va más arriba para dejar pasar la pestaña de la tarjeta.
 - **Material alrededor:** el script verifica que cada tornillo tenga material alrededor de la rosca en todo su largo.
-- **Torque y reapriete:** el apriete se debe validar en el material del piloto. El tornillo PT aguanta varios desarmes si se vuelve a meter en la misma rosca. Si se esperan muchos cambios de ventilador en taller, se pueden poner insertos de latón M3 de inserción en caliente en los mismos agujeros, con tornillos M3 normales.
+- **Torque y reapriete:** hay que validar el apriete en el material del piloto. El tornillo PT aguanta varios desarmes si se vuelve a meter en la misma rosca. Si se esperan muchos cambios de ventilador en taller, se pueden poner insertos de latón M3 de inserción en caliente en los mismos agujeros, con tornillos M3 normales.
 
-![Unión en el extremo izquierdo: tornillo arriba en la pared y abajo en un tetón sobre la tarjeta (40 mm)](img/12_union_tornillo_40mm.png)
+![Unión en el extremo izquierdo: tornillo arriba en la pared y abajo en un tetón sobre la tarjeta](img/12_union_tornillo_60mm_9WPA0612P4G001.png)
 
-![Corte por el centro del ventilador 1: los dos rotores, el empaque, la salida redonda y la transición (40 mm)](img/11_corte_40mm.png)
-![Planta a media altura: pleno unificado](img/06_planta_pleno_unificado.png)
+![Corte por el centro de la posición 1: los dos ventiladores, sus empaques, la salida redonda y la transición](img/11_corte_60mm_9WPA0612P4G001.png)
+![Planta a media altura: los 5 pares y el pleno unificado](img/06_planta_pleno_unificado.png)
 
-## Tamaños de ventilador
+## Medidas de cada versión
 
-El mismo script genera el concepto B para 40, 60 y 80 mm. Cada tamaño tiene su carpeta en `step/`.
-
-| Ventilador | Cantidad | Carpeta | Alto del módulo | Fondo del módulo (sin manijas) | Unión |
+| Ventilador | Posiciones | Alto del módulo | Fondo del módulo (sin manijas) | Transición | Unión |
 | --- | --- | --- | --- | --- | --- |
-| CR 40 × 40 × 56 mm | 5 | `F58HS_QR_modulo_40mm_x5` | 59 mm | 96 mm | 8 tornillos PT 3 × 12 |
-| CR 60 × 60 × 76 mm | 5 | `F58HS_QR_modulo_60mm_x5` | 79 mm | 127 mm | 8 tornillos PT 3 × 12 |
-| CR 80 × 80 × 80 mm | 4 | `F58HS_QR_modulo_80mm_x4` | 99 mm | 149 mm | 7 tornillos PT 3 × 12 |
+| 9WPA0612P4G001 | 5 × 2 | 79 mm | 103 mm | 34 mm | 8 tornillos PT 3 × 12 |
+| PFC0612DE-F00 | 5 × 2 | 79 mm | 129 mm | 34 mm | 8 tornillos PT 3 × 12 |
+| QFR0812UHEVN9 | 4 × 2 | 99 mm | 147 mm | 52 mm | 7 tornillos PT 3 × 12 |
 
-- **El módulo es más profundo:** los CR tienen más fondo que un ventilador estándar de 20 o 25 mm, así que el módulo crece 31.5 mm con 40 mm, 46.5 mm con 60 mm y 50.5 mm con 80 mm frente a la versión anterior.
-- **80 mm va con 4 ventiladores:** 5 de 80 mm caben en 430 mm, pero con paredes de 5 mm entre ellos y sin espacio para el número de cada ventilador. La cantidad se cambia con el segundo argumento del script.
-- **La transición crece con el ventilador** para que sus paredes no pasen de unos 30 grados: 23 mm para 40 mm, 34 mm para 60 mm y 52 mm para 80 mm.
-- **El módulo sobresale más** bajo la lámina de aluminio y sobre la tapa de las aletas: unos 15 mm con 40 mm, 25 mm con 60 mm y 35 mm con 80 mm, por arriba y por abajo. Hay que confirmarlo contra el gabinete.
+- **Fondo:** el par de 9WPA da un módulo 24 mm más corto que el contrarrotante de 60 mm (127 mm). El par de PFC queda casi igual (129 mm), y el de QFR también, frente al contrarrotante de 80 mm (149 mm). Hay que confirmar que el fondo cabe en el gabinete frente a las aletas.
+- **80 mm va con 4 posiciones:** 5 de 80 mm caben en 430 mm, pero con paredes de 5 mm entre ellas y sin espacio para el número de cada posición.
+- **La transición crece con el ventilador** para que sus paredes no pasen de unos 30 grados.
+- **El módulo sobresale** bajo la lámina de aluminio y sobre la tapa de las aletas: unos 25 mm con los de 60 mm y 35 mm con el de 80 mm, por arriba y por abajo. Hay que confirmarlo contra el gabinete.
 
-| 60 mm | 80 mm |
-| --- | --- |
-| ![](img/10_ensamble_60mm.png) | ![](img/10_ensamble_80mm.png) |
-| ![](img/11_corte_60mm.png) | ![](img/11_corte_80mm.png) |
-| ![](img/13_cableado_60mm.png) | ![](img/13_cableado_80mm.png) |
+| 9WPA0612P4G001 | PFC0612DE-F00 | QFR0812UHEVN9 |
+| --- | --- | --- |
+| ![](img/10_ensamble_60mm_9WPA0612P4G001.png) | ![](img/10_ensamble_60mm_PFC0612DE-F00.png) | ![](img/10_ensamble_80mm_QFR0812UHEVN9.png) |
+| ![](img/11_corte_60mm_9WPA0612P4G001.png) | ![](img/11_corte_60mm_PFC0612DE-F00.png) | ![](img/11_corte_80mm_QFR0812UHEVN9.png) |
+| ![](img/13_cableado_60mm_9WPA0612P4G001.png) | ![](img/13_cableado_60mm_PFC0612DE-F00.png) | ![](img/13_cableado_80mm_QFR0812UHEVN9.png) |
 
 ## Archivos
 
-`step/F58HS_QR_modulo_40mm_x5/` (los de 60 y 80 mm tienen los mismos archivos)
+Cada ventilador tiene un STEP del ensamble completo y una carpeta con sus piezas, con el mismo nombre:
 
 | Archivo | Contenido |
 | --- | --- |
-| `00_ensamble_completo.step` | Disipador de referencia, receptores y módulo instalado |
+| `step/F58HS_QR_60mm_9WPA0612P4G001.step` | Disipador de referencia, receptores y módulo instalado, con 9WPA0612P4G001 |
+| `step/F58HS_QR_60mm_PFC0612DE-F00.step` | Lo mismo, con PFC0612DE-F00 |
+| `step/F58HS_QR_80mm_QFR0812UHEVN9.step` | Lo mismo, con QFR0812UHEVN9 |
+
+Cada carpeta (por ejemplo `step/F58HS_QR_60mm_9WPA0612P4G001/`) tiene:
+
+| Archivo | Contenido |
+| --- | --- |
 | `01a_tapa_frontal.step` | Tapa frontal: rejillas, números y manijas |
-| `01b_cuerpo.step` | Cuerpo: alojamientos, mampara, pleno, rieles, trabas y canal de la tarjeta |
-| `02_empaque_ventilador.step` | Empaque antivibración de un ventilador (comercial, va uno por ventilador) |
+| `01b_cuerpo.step` | Cuerpo: alojamientos, mampara, pleno, rieles, trabas, ranuras de cables y canal de la tarjeta |
+| `02_empaque_ventilador.step` | Empaque antivibración (comercial, van dos por posición) |
 | `03_empaque_salida.step` | Empaque de la cara de salida |
 | `04_receptor_izquierdo.step` / `05_receptor_derecho.step` | Receptores fijos al disipador |
 | `06_tarjeta_ventiladores_ref.step` | Tarjeta de ventiladores con sus conectores y el conector blind-mate, como referencia para diseñar el circuito impreso |
 | `10_modulo_completo_repuesto.step` | Módulo de repuesto completo: tapa, cuerpo, ventiladores, empaques, tarjeta, cables, tornillos y conector |
 
-El ventilador, los conectores y el disipador son referencias simplificadas.
+En los ensambles, cada ventilador lleva su posición y su letra en el nombre, por ejemplo `ventilador_9WPA0612P4G001_1A_ref`. El ventilador, los conectores y el disipador son referencias simplificadas.
 
 ## Regenerar
 
 ```bash
-python3 cad/generar_quick_release.py
-```
-
-Para 60 y 80 mm:
-
-```bash
-python3 cad/generar_quick_release.py 60 5
+python3 cad/generar_quick_release.py 9WPA0612P4G001
 ```
 
 ```bash
-python3 cad/generar_quick_release.py 80 4
+python3 cad/generar_quick_release.py PFC0612DE-F00
 ```
-
-Con un tercer argumento se usa un ventilador estándar de ese fondo, sin antirretorno. Por ejemplo, 60 × 60 × 25 mm:
 
 ```bash
-python3 cad/generar_quick_release.py 60 5 25
+python3 cad/generar_quick_release.py QFR0812UHEVN9
 ```
+
+Sin argumentos genera la versión con 9WPA0612P4G001. Con un tamaño y una cantidad, genera la versión con contrarrotantes, por ejemplo `60 5`. Con un tercer argumento usa un ventilador estándar de ese fondo, sin antirretorno, por ejemplo `60 5 25`.
 
 El script hace estas revisiones:
 
 - **Interferencias** entre la carcasa, los receptores, el disipador, los ventiladores, los empaques, la tarjeta y los conectores.
-- **Montaje:** cada ventilador y la tarjeta entran por el frente sin tocar nada.
-- **Cables:** ninguno choca con el cuerpo, su ventilador, su empaque, la zona de aire del alojamiento, el plano de la unión ni los tornillos.
+- **Montaje:** los ventiladores de cada posición y la tarjeta entran por el frente sin tocar nada.
+- **Pares:** los dos ventiladores y los dos cables de cada posición no se tocan.
+- **Cables:** ninguno choca con el cuerpo, la tarjeta, los ventiladores, los empaques, la zona de aire del alojamiento, el plano de la unión ni los tornillos.
 - **Tornillos y sólidos:** cada tornillo rosca en material y cada pieza es un solo sólido.
 
-Ningún caso interfiere: 78 revisiones con 40 mm, 78 con 60 mm y 66 con 80 mm.
+Ningún caso interfiere: 173 revisiones con cada ventilador de 60 mm y 142 con el de 80 mm.
+
+Aparte, se midió la distancia mínima de cada cable a todas las piezas, sin operaciones booleanas:
+
+| Entre | Distancia mínima |
+| --- | --- |
+| Cable del B y la tarjeta (pasa encima) | 0.3 mm |
+| Cable del A y la zona de aire de su ventilador | 0.4 mm |
+| Los dos cables de una posición | 0.5 mm |
+| Cable del A y su ventilador | 0.9 mm |
+| Cables y cuerpo | 0.9 mm |
+| Cables y tornillos | 4 mm |
 
 ## Supuestos y puntos abiertos
 
-- **Ventiladores CR:** hay que cotizarlos. Son de gama servidor y cuestan más que un ventilador estándar. También hay que confirmar su peso y que el fondo del módulo (96, 127 o 149 mm) cabe en el gabinete frente a las aletas.
-- **Tamaño de ventilador:** con CR, 60 mm es el punto óptimo de consumo (5–7 W); 40 mm se pasa del presupuesto de 6 W unas 4 veces. La decisión de tamaño es el 18 de diciembre.
-- **12 V o 48 V:** los CR de 40 y 60 mm de referencia son de 12 V. Hay que confirmar si el modelo elegido existe en 48 V; si no, la tarjeta puede llevar un convertidor a 12 V.
+- **Ventiladores:** hay que cotizarlos. Son 10 (u 8) por módulo en lugar de 5, y hay que confirmar el peso del módulo y que su fondo cabe en el gabinete. La decisión de tamaño y cantidad es el 18 de diciembre.
+- **QFR0812UHEVN9:** no encontré la hoja de datos del sufijo VN9. Hay que confirmar con Delta sus datos, su grado IP y su disponibilidad.
+- **Grado IP y temperatura:** solo la 9WPA0612P4G001 es IP68, como los ventiladores del reporte térmico. La PFC0612DE-F00 no tiene grado IP y opera solo hasta 60 °C.
+- **12 V o 48 V:** los tres son de 12 V. Si la unidad de potencia es de 48 V, la tarjeta necesita un convertidor a 12 V.
+- **Consumo:** a 50 Pa los tres pasan del presupuesto de 6 W. Hay que revisarlo con el equipo térmico y con la unidad de potencia.
 - **Salida y largo del cable:** el modelo supone que el cable sale por la esquina inferior derecha, del lado de salida del aire. Hay que confirmarlo con el ventilador elegido y ajustar la ranura. También hay que pedir el cable corto con su conector, o cortarlo y crimparlo en el taller.
-- **Conectores del ventilador:** hay que confirmar cuántos hilos trae el CR elegido (alimentación, PWM y 1 o 2 tacómetros) para elegir el conector de la tarjeta y el blind-mate.
-- **Compresión del empaque:** el modelo muestra el empaque sin comprimir. En el piloto hay que ajustar el fondo del alojamiento para que la tapa lo comprima un 20–30 %.
-- **Vibración de la tapa:** el ventilador apoya directo en la tapa por delante. Si el piloto muestra ruido en la tapa, se puede poner un segundo empaque igual por delante, con 2 mm más de fondo.
+- **PWM en 0 % o abierto:** hay que confirmar qué hace cada ventilador en esos dos casos, para que una falla del control no los detenga todos.
+- **Corriente del blind-mate:** se debe elegir el conector con la corriente a velocidad máxima de la tabla, no con la de operación normal.
+- **Compresión de los empaques:** el modelo muestra los dos empaques de cada posición sin comprimir. En el piloto hay que ajustar el fondo del alojamiento para que la tapa los comprima un 20–30 %.
+- **Vibración:** dos ventiladores iguales a velocidades parecidas pueden producir batimiento. El empaque del medio lo aísla, pero hay que medir ruido y vibración en el piloto. Si la tapa suena, se puede poner un tercer empaque igual por delante, con 2 mm más de fondo.
 - **Paredes de 9 mm arriba y abajo del cuerpo:** para inyección hay que vaciarlas y dejar paredes de 2.5 mm. Para el piloto impreso se pueden dejar con relleno parcial.
 - **Fabricación:** la tapa mide 430 mm y el cuerpo 454 mm con los rieles, así que para el piloto hay que imprimirlos en 2 o 3 tramos o usar una impresora grande. En serie se pueden inyectar.
 - **Ancho total de 454 mm.** Los receptores sobresalen 12 mm por cada lado del disipador de 430 mm. Hay que confirmar que hay ese espacio en el gabinete; si no, se pueden meter dentro de los 430 mm, sacrificando los canales de aletas de los extremos.
-- **Se pierde todo el flujo durante el cambio.** Según el reporte térmico Rev A, con todos los ventiladores detenidos el SFP más caliente tarda 19 minutos en hacer la mitad de su subida y se estabiliza dentro del límite absoluto, así que un cambio de 2 minutos no debería comprometerlo. Hay que confirmarlo con el equipo térmico.
+- **Se pierde todo el flujo durante el cambio.** Según el reporte térmico Rev A, con todos los ventiladores detenidos el SFP más caliente tarda 19 minutos en hacer la mitad de su subida y se estabiliza dentro del límite absoluto. Un cambio de 2 minutos no debería comprometerlo, pero hay que confirmarlo con el equipo térmico.
 - **El cambio es a dos manos,** una en cada extremo. El brief pedía ojalá una mano, pero un módulo de 430 mm no se puede manejar con una sola.
 - **Espacio en altura y fibras:** se mantienen los supuestos del concepto A. El módulo entra de frente por el lado de los SFP.
-- **Validar en prototipo:** flujo y presión con el CR elegido, ruido, vibración, sello de los empaques, y retorno con un rotor detenido y con un ventilador sin alimentación.
+- **Validar en prototipo:**
+  - Flujo y presión con el par elegido, y cuánto aporta el ventilador de atrás.
+  - Ruido, vibración y sello de los empaques.
+  - Retorno con un ventilador detenido y con los dos de un par detenidos.
+  - Que un ventilador detenido vuelva a arrancar con su compañero girando.
+
+## Fuentes de los datos
+
+- 9WPA0612P4G001: [RS Components](https://uk.rs-online.com/web/p/axial-fans/2176663), [element14](https://nz.element14.com/sanyo-denki/9wpa0612p4g001/axial-fan-53-7cfm-56dba-11-16w/dp/3604402), [DigiKey](https://www.digikey.com/en/products/detail/sanyo-denki-america-inc/9WPA0612P4G001/13170614)
+- PFC0612DE-F00: [DigiKey](https://www.digikey.com/en/products/detail/delta-electronics/PFC0612DE-F00/1850531), [zenode](https://zenode.ai/parts/wv4dzc4kta), [Octopart](https://octopart.com/pfc0612de-f00-delta-8248480)
+- QFR0812UHEVN9 (datos de la serie QFR 80 × 80 × 38 mm): [DigiKey](https://www.digikey.com/en/products/detail/delta-electronics/QFR0812UHEVN9/28772302), [hoja de datos QFR 80 × 80 × 38 mm (Mouser)](https://www.mouser.com/datasheet/2/632/QFR80x80x38mm-515848.pdf), [QFR0812UHE (DigiKey)](https://www.digikey.ch/en/products/detail/delta-electronics/QFR0812UHE/5799839)
+- Giro al revés de un ventilador detenido: [Sanyo Denki, Reverse Rotation Prevention](https://www.sanyodenki.com/global/america/document/SanyoDenki-ReverseRotationPreventiontutorial.pdf)
+- Persianas comerciales desde 100 mm: [Maico AVM 10](https://www.maico-ventilatoren.com/en/products/p/avm-g5998/avm-10-p7185), [AC Infinity 4"](https://acinfinity.com/wall-mount-duct-shutter-4-white-steel/)

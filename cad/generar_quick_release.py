@@ -11,11 +11,14 @@ Cambios frente al concepto A (revisión del 10-dic-2026):
      atornillados a los lados del disipador, con riel, traba de clic y,
      en el derecho, el conector blind-mate.
 
-Antirretorno (revisión del 11-dic-2026): ventiladores contrarrotantes (CR)
-comerciales, con dos rotores en serie en cada posición. Si un rotor se detiene,
+Antirretorno (revisión del 11-dic-2026, tarde): los ventiladores comerciales
+evaluados (Sanyo Denki 9WPA0612P4G001, Delta PFC0612DE-F00 y Delta
+QFR0812UHEVN9) no son contrarrotantes, así que cada posición lleva DOS
+ventiladores iguales en serie, separados por un empaque. Si uno se detiene,
 el otro sigue empujando hacia el pleno y el aire de los demás no se devuelve.
 No hay aletas ni otras piezas móviles en el flujo: nada que se atasque y
-ninguna pérdida de presión adicional.
+ninguna pérdida de presión adicional. Con contrarrotantes (modo numérico,
+ver «Uso») cada posición lleva un solo ventilador.
 
 Carcasa en dos piezas: la tapa frontal (rejillas y manijas) y el cuerpo
 (alojamientos, mampara, pleno, rieles, trabas y canal de cables). Los
@@ -37,11 +40,14 @@ Sistema de coordenadas (mm):
   Z = vertical. Cara superior de la lámina de aluminio en Z = 0.
 
 Uso:
-  python3 generar_quick_release.py            # 5 x 40 mm (CR 40 x 40 x 56)
-  python3 generar_quick_release.py 60 5       # 5 x 60 mm (CR 60 x 60 x 76)
-  python3 generar_quick_release.py 80 4       # 4 x 80 mm (CR 80 x 80 x 80)
-  python3 generar_quick_release.py 60 5 25    # ventilador estándar de 25 mm
-                                              # de fondo (sin antirretorno)
+  python3 generar_quick_release.py 9WPA0612P4G001   # 5 posiciones x 2 de 60x60x25
+  python3 generar_quick_release.py PFC0612DE-F00    # 5 posiciones x 2 de 60x60x38
+  python3 generar_quick_release.py QFR0812UHEVN9    # 4 posiciones x 2 de 80x80x38
+  python3 generar_quick_release.py 60 5             # 5 contrarrotantes de 60 mm
+  python3 generar_quick_release.py 60 5 25          # 5 estándar de 25 mm de fondo
+                                                    # (sin antirretorno)
+  Sin argumentos genera el 9WPA0612P4G001. QR_STEP_DIR cambia la carpeta de
+  salida (por defecto, cad/step).
 """
 
 import os
@@ -52,12 +58,29 @@ import cadquery as cq
 # --------------------------------------------------------------------------
 # Parámetros
 # --------------------------------------------------------------------------
-F = float(sys.argv[1]) if len(sys.argv) > 1 else 40.0   # lado del ventilador
-N = int(sys.argv[2]) if len(sys.argv) > 2 else 5        # número de ventiladores
-# Fondo de los contrarrotantes comerciales (San Ace 40 CR, 60 CR, 80 CRH)
-FD_CR = {40: 56.0, 60: 76.0, 80: 80.0}
-CR = len(sys.argv) <= 3
-FD = FD_CR.get(int(F), F) if CR else float(sys.argv[3])
+# Ventiladores comerciales evaluados: 12 V, PWM de 4 hilos con tacómetro.
+# F = lado, FD = fondo de un ventilador, N = posiciones en los 430 mm.
+CATALOGO = {
+    "9WPA0612P4G001": dict(F=60, FD=25.0, N=5, desc="Sanyo Denki San Ace 60W, IP68"),
+    "PFC0612DE-F00": dict(F=60, FD=38.0, N=5, desc="Delta PFC"),
+    "QFR0812UHEVN9": dict(F=80, FD=38.0, N=4, desc="Delta QFR"),
+}
+ARGS = sys.argv[1:]
+if not ARGS or ARGS[0] in CATALOGO:
+    REF = ARGS[0] if ARGS else "9WPA0612P4G001"
+    F, FD, N = (float(CATALOGO[REF]["F"]), CATALOGO[REF]["FD"],
+                CATALOGO[REF]["N"])
+    CR = False
+    NF = 2                   # ventiladores en serie por posición (antirretorno)
+else:
+    REF = None
+    F = float(ARGS[0])                                  # lado del ventilador
+    N = int(ARGS[1]) if len(ARGS) > 1 else 5            # número de posiciones
+    # Fondo de los contrarrotantes comerciales (San Ace 40 CR, 60 CR, 80 CRH)
+    FD_CR = {40: 56.0, 60: 76.0, 80: 80.0}
+    CR = len(ARGS) <= 2
+    FD = FD_CR.get(int(F), F) if CR else float(ARGS[2])
+    NF = 1
 HOLE = {40: 32.0, 60: 50.0, 80: 71.5}.get(int(F), F * 0.8)
 
 W = 430.0                # ancho del disipador / módulo
@@ -86,10 +109,19 @@ L_STR = 6.0              # tramo recto corto: los chorros se juntan
 Y_BH1 = Y_STR - L_STR
 Y_BH0 = Y_BH1 - 2.0      # mampara: asiento del empaque de cada ventilador
 GK_T = 2.0               # empaque antivibración comprimido (3 mm libre)
-Y_FAN1 = Y_BH0 - GK_T    # cara trasera (salida) del ventilador
-Y_FAN0 = Y_FAN1 - FD     # cara frontal (entrada) del ventilador
+STACK = NF * FD + (NF - 1) * GK_T   # ventiladores (y empaque entre ellos)
+Y_FAN1 = Y_BH0 - GK_T    # cara de salida del ventilador de atrás
+Y_FAN0 = Y_FAN1 - STACK  # cara de entrada del ventilador del frente
 Y_CI = Y_FAN0            # plano de unión tapa / cuerpo
 T_COV = 3.0              # tapa frontal (placa con rejilla de dedos)
+
+
+def fan_y(j):
+    """Caras de entrada y salida del ventilador j (0 = el del frente)."""
+    y0 = Y_FAN0 + j * (FD + GK_T)
+    return y0, y0 + FD
+
+
 Y_FR = Y_CI - T_COV      # cara frontal del módulo
 PLN_X = (2.5, W - 2.5)   # ancho interior del pleno unificado
 
@@ -109,6 +141,15 @@ Z_PCB1 = Z_TR0 + PCB_T   # cara superior de la tarjeta
 TAB_W = 14.0             # ancho de la pestaña de la tarjeta (extremo derecho)
 HDR_H = 4.6              # alto del conector de cada ventilador sobre la tarjeta
 LEAD_D = 2.2             # haz de cables de un ventilador
+# Carriles de la ranura: los dos cables de una posición van uno sobre otro.
+# El del ventilador de atrás (B) va al fondo, a la altura de siempre, y el
+# del frente (A) encima, junto al costado de su ventilador. Así la ranura no
+# se ensancha ni se hace más honda: conserva la pared contra el paso del
+# blind-mate y el piso sobre la pestaña de la tarjeta.
+LANE = [2.0, 2.0]        # cable j: distancia al costado del ventilador
+LANE_Z = [2.7, 0.0] if NF == 2 else [0.0]   # cable j: altura sobre el carril de abajo
+G_W = 3.5                # ancho de la ranura fuera del alojamiento
+G_UP = 0.5 + max(LANE_Z)   # la ranura sube sobre el piso del alojamiento
 # Conector blind-mate: en la pestaña de la tarjeta, al fondo del módulo
 Y_PL1 = Y_BH0 - 3.0
 Y_PL0 = Y_PL1 - 16.0
@@ -116,9 +157,16 @@ Z_PL0, Z_PL1 = Z_PCB1, Z_PCB1 + 8.0
 PLUG = (W, W + 7, Y_PL0, Y_PL1, Z_PL0, Z_PL1)          # parte que sobresale
 RECEP = (W + 0.3, W + 7.2, Y_PL1, Y_PL1 + 8.5, Z_PL0 - 0.3, Z_PL1 + 0.3)
 
-suffix = "" if CR else f"_e{int(FD)}"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                   "step", f"F58HS_QR_modulo_{int(F)}mm_x{N}{suffix}")
+STEP_DIR = os.environ.get("QR_STEP_DIR") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "step")
+if REF:
+    BASE = f"F58HS_QR_{int(F)}mm_{REF}"
+    MAIN_STEP = os.path.join(STEP_DIR, f"{BASE}.step")   # archivo principal
+else:
+    suffix = "" if CR else f"_e{int(FD)}"
+    BASE = f"F58HS_QR_modulo_{int(F)}mm_x{N}{suffix}"
+    MAIN_STEP = os.path.join(STEP_DIR, BASE, "00_ensamble_completo.step")
+OUT = os.path.join(STEP_DIR, BASE)
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -197,8 +245,8 @@ ENGAGE = SCREW_L - T_COV       # largo roscado en el cuerpo
 # --------------------------------------------------------------------------
 def lead_relief(xc):
     """Ranura del cable: esquina inferior derecha del alojamiento."""
-    return box(xc + FP - 0.5, xc + FP + 3.5, Y_CI, Y_FAN1,
-               ZC - FP - 3.5, ZC - FP + 0.5)
+    return box(xc + FP - 0.5, xc + FP + G_W, Y_CI, Y_FAN1,
+               ZC - FP - 3.5, ZC - FP + G_UP)
 
 
 def make_housing():
@@ -317,11 +365,13 @@ def make_joint_hardware():
             for x, z in JOINT_SCREWS]
 
 
-def make_fan_gasket(xc):
-    """Empaque antivibración comercial (silicona o EPDM, 3 mm libre)."""
+def make_fan_gasket(xc, j=NF - 1):
+    """Empaque antivibración comercial (silicona o EPDM, 3 mm libre) detrás
+    del ventilador j: entre los dos ventiladores o contra la mampara."""
     s = F - 0.4
-    g = box(xc - s / 2, xc + s / 2, Y_FAN1, Y_BH0, ZC - s / 2, ZC + s / 2)
-    return g.cut(cyl_y(xc, ZC, F - 2.5, Y_FAN1 - 1, Y_BH0 + 1))
+    y0 = fan_y(j)[1]
+    g = box(xc - s / 2, xc + s / 2, y0, y0 + GK_T, ZC - s / 2, ZC + s / 2)
+    return g.cut(cyl_y(xc, ZC, F - 2.5, y0 - 1, y0 + GK_T + 1))
 
 
 def make_outlet_gasket():
@@ -329,10 +379,11 @@ def make_outlet_gasket():
     return g.cut(box(*PLN_X, Y_OUT - 1, 1, 0, H_T))
 
 
-def make_fan(xc):
-    """Ventilador de referencia. CR: dos rotores en serie que giran en
-    sentidos opuestos, con el soporte de los motores en el medio."""
-    y0, y1 = Y_FAN0, Y_FAN1
+def make_fan(xc, j=0):
+    """Ventilador de referencia j de la posición (0 = el del frente).
+    CR: dos rotores en serie que giran en sentidos opuestos, con el soporte
+    de los motores en el medio. Estándar: un rotor, soportes a la salida."""
+    y0, y1 = fan_y(j)
     f = box(xc - F / 2, xc + F / 2, y0, y1, ZC - F / 2, ZC + F / 2)
     f = f.cut(cyl_y(xc, ZC, F - 2, y0 + 1.5, y1 - 1.5))
     f = f.cut(cyl_y(xc, ZC, F - 4, y0 - 1, y1 + 1))
@@ -373,10 +424,17 @@ def make_board():
     return b.union(box(W - TAB_W, W - 1, Y_CI + 0.5, Y_PL1 + 0.5, Z_TR0, Z_PCB1))
 
 
+HDR_X = [16.0, 34.0]     # borde izquierdo del conector j, desde xc + FP
+
+
+def make_header(xc, j=0):
+    """Conector polarizado del ventilador j (acodado, el cable entra en -X)."""
+    x0 = xc + FP - HDR_X[j]
+    return box(x0, x0 + 6, Y_CI + 2, Y_CI + 14, Z_PCB1, Z_PCB1 + HDR_H)
+
+
 def make_headers():
-    """Conector polarizado de cada ventilador (acodado, entra en -X)."""
-    return [box(xc + FP - 16, xc + FP - 10, Y_CI + 2, Y_CI + 14,
-                Z_PCB1, Z_PCB1 + HDR_H) for xc in XC]
+    return [make_header(xc, j) for xc in XC for j in range(NF)]
 
 
 def make_plug():
@@ -388,12 +446,23 @@ def make_receptacle():
     return box(*RECEP)
 
 
-def make_lead(xc):
-    """Cable del ventilador: sale por la esquina inferior derecha del lado de
-    salida, corre por la ranura hasta el frente y baja a su conector."""
-    xr, zr = xc + F / 2 + 2.0, ZC - F / 2 - 2.0
-    yb, zl, xh = Y_CI + 8.0, Z_PCB1 + 2.3, xc + FP - 2.5
-    pts = [(xr, Y_FAN1 - 2.0, zr), (xr, yb, zr), (xr, yb, zl), (xh, yb, zl)]
+def make_lead(xc, j=0):
+    """Cable del ventilador j: sale por la esquina inferior derecha del lado
+    de salida, corre por la ranura hasta el frente y baja a su conector.
+    El del ventilador de atrás va al fondo de la ranura, debajo del otro, y
+    pasa por detrás del conector del ventilador del frente. El del frente va
+    encima, junto al costado de su ventilador."""
+    xr, zr = xc + F / 2 + LANE[j], ZC - F / 2 - 2.0 + LANE_Z[j]
+    y_out = fan_y(j)[1] - 2.0
+    yb = Y_CI + 8.0
+    if j == 0:
+        zl, xh = Z_PCB1 + 2.3, xc + FP - 2.5
+        pts = [(xr, y_out, zr), (xr, yb, zr), (xr, yb, zl), (xh, yb, zl)]
+    else:
+        yk, zl = Y_CI + 16.0, Z_PCB1 + 1.4
+        xk, xh = xc + FP - 18.0, xc + FP - HDR_X[1] + 6 + 8 - 0.5
+        pts = [(xr, y_out, zr), (xr, yk, zr), (xr, yk, zl), (xk, yk, zl),
+               (xk, yb, zl), (xh, yb, zl)]
     lead = None
     for p0, p1 in zip(pts, pts[1:]):
         s = cyl_seg(p0, p1, LEAD_D).union(ball(p1, LEAD_D))
@@ -401,10 +470,10 @@ def make_lead(xc):
     return lead
 
 
-def make_lead_plug(xc):
-    """Conector hembra del cable, enchufado a su conector de la tarjeta."""
-    return box(xc + FP - 10, xc + FP - 2, Y_CI + 3, Y_CI + 13,
-               Z_PCB1 + 0.2, Z_PCB1 + HDR_H)
+def make_lead_plug(xc, j=0):
+    """Conector hembra del cable j, enchufado a su conector de la tarjeta."""
+    x0 = xc + FP - HDR_X[j] + 6
+    return box(x0, x0 + 8, Y_CI + 3, Y_CI + 13, Z_PCB1 + 0.2, Z_PCB1 + HDR_H)
 
 
 def make_board_assembly():
@@ -459,8 +528,13 @@ def make_heatsink_ref():
 
 
 # --------------------------------------------------------------------------
-FAN_NAME = (f"CR_{int(F)}x{int(F)}x{int(FD)}" if CR
+FAN_NAME = (REF if REF else f"CR_{int(F)}x{int(F)}x{int(FD)}" if CR
             else f"{int(F)}x{int(F)}x{int(FD)}")
+
+
+def tag(i, j):
+    """Nombre de la posición i y del ventilador j (A = frente, B = atrás)."""
+    return f"{i + 1}{'AB'[j]}" if NF > 1 else f"{i + 1}"
 
 
 def module_assembly(name, cover, body, gasket, loc=None):
@@ -475,17 +549,19 @@ def module_assembly(name, cover, body, gasket, loc=None):
     for j, sc in enumerate(make_joint_hardware()):
         m.add(sc, name=f"tornillo_PT_3x{SCREW_L}_{j + 1}",
               color=cq.Color(0.75, 0.75, 0.78))
-    for i, (xc, hd) in enumerate(zip(XC, make_headers())):
-        m.add(make_fan(xc), name=f"ventilador_{FAN_NAME}_{i + 1}_ref",
-              color=cq.Color(0.4, 0.4, 0.45))
-        m.add(make_fan_gasket(xc), name=f"empaque_ventilador_{i + 1}",
-              color=cq.Color(0.1, 0.1, 0.1))
-        m.add(hd, name=f"conector_tarjeta_{i + 1}_ref",
-              color=cq.Color(0.95, 0.95, 0.92))
-        m.add(make_lead_plug(xc), name=f"conector_cable_{i + 1}_ref",
-              color=cq.Color(0.95, 0.95, 0.92))
-        m.add(make_lead(xc), name=f"cable_ventilador_{i + 1}_ref",
-              color=cq.Color(0.85, 0.15, 0.1))
+    for i, xc in enumerate(XC):
+        for j in range(NF):
+            t = tag(i, j)
+            m.add(make_fan(xc, j), name=f"ventilador_{FAN_NAME}_{t}_ref",
+                  color=cq.Color(0.4, 0.4, 0.45))
+            m.add(make_fan_gasket(xc, j), name=f"empaque_ventilador_{t}",
+                  color=cq.Color(0.1, 0.1, 0.1))
+            m.add(make_header(xc, j), name=f"conector_tarjeta_{t}_ref",
+                  color=cq.Color(0.95, 0.95, 0.92))
+            m.add(make_lead_plug(xc, j), name=f"conector_cable_{t}_ref",
+                  color=cq.Color(0.95, 0.95, 0.92))
+            m.add(make_lead(xc, j), name=f"cable_ventilador_{t}_ref",
+                  color=cq.Color(0.85, 0.15, 0.1))
     return m
 
 
@@ -513,25 +589,34 @@ def main():
     module_assembly("modulo_ventiladores", cover, body, gasket).save(
         os.path.join(OUT, "10_modulo_completo_repuesto.step"))
 
-    asm = cq.Assembly(name=f"F58HS_QR_modulo_{int(F)}mm_x{N}")
+    asm = cq.Assembly(name=BASE)
     asm.add(hs, name="ref_disipador_experimental",
             color=cq.Color(0.75, 0.77, 0.8, 0.6))
     asm.add(rl, name="receptor_izquierdo", color=cq.Color(0.92, 0.92, 0.9))
     asm.add(rr, name="receptor_derecho", color=cq.Color(0.92, 0.92, 0.9))
     asm.add(rec, name="receptaculo_flotante_ref", color=cq.Color(1, 0.85, 0.3))
     asm.add(module_assembly("modulo_ventiladores", cover, body, gasket))
-    asm.save(os.path.join(OUT, "00_ensamble_completo.step"))
+    asm.save(MAIN_STEP)
 
     # Archivos de versiones anteriores que ya no existen en este diseño
     keep = set(parts) | {"06_tarjeta_ventiladores_ref",
-                         "10_modulo_completo_repuesto", "00_ensamble_completo"}
+                         "10_modulo_completo_repuesto"}
+    if not REF:
+        keep.add("00_ensamble_completo")
     for fn in sorted(os.listdir(OUT)):
         if fn.endswith(".step") and fn[:-5] not in keep:
             os.remove(os.path.join(OUT, fn))
             print(f"  borrado (versión anterior): {fn}")
 
-    print(f"Salida: {OUT}")
-    print(f"  Ventilador: {FAN_NAME} ({'contrarrotante' if CR else 'estándar'})")
+    print(f"Salida: {MAIN_STEP}")
+    print(f"  Piezas: {OUT}")
+    if REF:
+        print(f"  Ventiladores: {N} posiciones x {NF} {REF} en serie "
+              f"({CATALOGO[REF]['desc']}, {int(F)}x{int(F)}x{FD:g} mm), "
+              f"{N * NF} en total")
+    else:
+        print(f"  Ventilador: {FAN_NAME} "
+              f"({'contrarrotante' if CR else 'estándar'})")
     print(f"  Fondo del módulo: {Y_OUT - Y_FR + 1:.1f} mm (sin manijas), "
           f"alto {Z_TOP - Z_BOT:.1f} mm")
     print(f"  Unión: {len(JOINT_SCREWS)} tornillos autorroscantes PT 3x{SCREW_L} "
@@ -549,10 +634,6 @@ def main():
     all_screws = screws[0]
     for s in screws[1:]:
         all_screws = all_screws.union(s)
-    fans = [make_fan(xc) for xc in XC]
-    fgk = [make_fan_gasket(xc) for xc in XC]
-    leads = [make_lead(xc) for xc in XC]
-    lplugs = [make_lead_plug(xc) for xc in XC]
     checks = [("tapa/cuerpo", cover, body)]
     for j, sc in enumerate(screws):
         x, z = JOINT_SCREWS[j]
@@ -580,29 +661,41 @@ def main():
         box(W - TAB_W, W - 1, Y_CI - 80, Y_PL1 + 0.5, Z_TR0, Z_PCB1)).union(
         box(W - 7, W + 7, Y_CI - 80, Y_PL1, Z_PL0, Z_PL1))
     for xc in XC:
-        env = env.union(box(xc + FP - 16, xc + FP - 10, Y_CI - 80, Y_CI + 14,
-                            Z_PCB1, Z_PCB1 + HDR_H))
+        for j in range(NF):
+            x0 = xc + FP - HDR_X[j]
+            env = env.union(box(x0, x0 + 6, Y_CI - 80, Y_CI + 14,
+                                Z_PCB1, Z_PCB1 + HDR_H))
     checks.append(("montaje_tarjeta_por_el_frente", env, body))
     joint = box(-20, W + 20, Y_CI - 0.5, Y_CI + 0.5, Z_BOT - 10, Z_TOP + 10)
     for i, xc in enumerate(XC):
-        f = fans[i]
         pocket = box(xc - FP, xc + FP, Y_CI, Y_BH0, ZC - FP, ZC + FP)
-        cable = leads[i].union(lplugs[i])
-        checks += [
-            (f"carcasa/ventilador_{i+1}", housing, f),
-            (f"empaque_{i+1}/carcasa", fgk[i], housing),
-            (f"empaque_{i+1}/ventilador_{i+1}", fgk[i], f),
-            # Montaje: el ventilador entra por el frente del cuerpo
-            (f"montaje_ventilador_{i+1}_por_el_frente", body,
-             box(xc - F / 2, xc + F / 2, Y_CI - 80, Y_FAN1, ZC - F / 2, ZC + F / 2)),
+        fs = [make_fan(xc, j) for j in range(NF)]
+        gs = [make_fan_gasket(xc, j) for j in range(NF)]
+        ls = [make_lead(xc, j) for j in range(NF)]
+        cs = [ls[j].union(make_lead_plug(xc, j)) for j in range(NF)]
+        # Montaje: los ventiladores entran por el frente del cuerpo
+        checks.append((f"montaje_posicion_{i+1}_por_el_frente", body,
+                       box(xc - F / 2, xc + F / 2, Y_CI - 80, Y_FAN1,
+                           ZC - F / 2, ZC + F / 2)))
+        if NF > 1:
+            checks += [(f"ventilador_{tag(i, 0)}/ventilador_{tag(i, 1)}", fs[0], fs[1]),
+                       (f"cable_{tag(i, 0)}/cable_{tag(i, 1)}", cs[0], cs[1])]
+        for j in range(NF):
+            t = tag(i, j)
+            checks += [(f"carcasa/ventilador_{t}", housing, fs[j]),
+                       (f"empaque_{t}/carcasa", gs[j], housing)]
+            checks += [(f"empaque_{t}/ventilador_{tag(i, k)}", gs[j], fs[k])
+                       for k in range(NF)]
             # Cable: en su ranura y en el canal, fuera del aire y de la unión
-            (f"cable_{i+1}/cuerpo", cable, body),
-            (f"cable_{i+1}/ventilador", cable, f),
-            (f"cable_{i+1}/empaque", cable, fgk[i]),
-            (f"cable_{i+1}/zona_de_aire_del_alojamiento", leads[i], pocket),
-            (f"cable_{i+1}/plano_de_la_union", cable, joint),
-            (f"cable_{i+1}/tornillos", cable, all_screws),
-        ]
+            checks += [(f"cable_{t}/cuerpo", cs[j], body),
+                       (f"cable_{t}/tarjeta_y_conectores", cs[j], board_asm),
+                       (f"cable_{t}/zona_de_aire_del_alojamiento", ls[j], pocket),
+                       (f"cable_{t}/plano_de_la_union", cs[j], joint),
+                       (f"cable_{t}/tornillos", cs[j], all_screws)]
+            checks += [(f"cable_{t}/ventilador_{tag(i, k)}", cs[j], fs[k])
+                       for k in range(NF)]
+            checks += [(f"cable_{t}/empaque_{tag(i, k)}", cs[j], gs[k])
+                       for k in range(NF)]
     bad = 0
     for nm, a, b in checks:
         v = a.intersect(b).val().Volume()
