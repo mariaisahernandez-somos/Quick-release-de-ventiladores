@@ -4,7 +4,7 @@ Revisión del 10 de diciembre de 2026, tras la revisión del concepto A con el e
 
 1. La salida de aire hacia las aletas es **un solo pleno de 430 mm**, sin divisiones por ventilador.
 2. Son **5 ventiladores de 40 mm** (paso de 86 mm).
-3. El quick release es del **módulo completo**: carcasa, 5 ventiladores, persianas y pleno salen como una sola pieza de repuesto.
+3. El quick release es del **módulo completo**: carcasa, 5 ventiladores y pleno salen como una sola pieza de repuesto.
 4. El módulo se sujeta y se libera **desde los extremos laterales**, para que el técnico tenga acceso con el equipo instalado en el poste.
 
 El concepto A (un módulo por ventilador) sigue en el historial de git, en el commit `fbbbf9c`. Su vista explosionada está en `img/09_explosionada_concepto_A.png`.
@@ -16,8 +16,7 @@ El concepto A (un módulo por ventilador) sigue en el historial de git, en el co
 
 - **Carcasa del módulo, en dos piezas** unidas con tornillos M3 de cabeza cilíndrica (ISO 4762) y tuercas M3 (ISO 4032):
   - **Marco frontal (`01a_marco_frontal`):** placa con rejillas de dedos, número y orificio para LED por ventilador, manijas y tramo delantero de los rieles. Los alojamientos de ventilador están abiertos por detrás. Los tornillos entran por el frente y la cabeza queda en un avellanado.
-  - **Cuerpo trasero (`01b_cuerpo_trasero`):** pared con las persianas, pleno unificado hasta la boca de 430 × 24 mm, trabas con pulsadores, tramo trasero de los rieles y una ranura por tuerca. Las ranuras se abren por la cara superior (fila de arriba) o la inferior (fila de abajo): la tuerca se deja caer, no puede girar y el tornillo la atrapa. No hacen falta insertos ni herramientas especiales.
-- **Persiana antirretorno por ventilador (`02_lama_persiana`, 3 lamas cada uno).** Con el pleno unificado, un ventilador detenido sería el camino por donde se devuelve el aire de los demás. Las lamas lo cierran por gravedad y contrapresión, y el aire las abre cuando el ventilador gira.
+  - **Cuerpo trasero (`01b_cuerpo_trasero`):** pared trasera con una abertura libre por ventilador, pleno unificado hasta la boca de 430 × 24 mm, trabas con pulsadores, tramo trasero de los rieles y una ranura por tuerca. Las ranuras se abren por la cara superior (fila de arriba) o la inferior (fila de abajo): la tuerca se deja caer, no puede girar y el tornillo la atrapa. No hacen falta insertos ni herramientas especiales.
 - **Empaque de salida (`03_empaque_salida`).** Es una espuma EPDM de 1 mm en la cara de salida, comprimida contra el frente de la lámina, las aletas y la tapa.
 - **Receptores laterales (`04_receptor_izquierdo`, `05_receptor_derecho`).** Son dos piezas fijas que abrazan los extremos del disipador, con pestañas M3 bajo la lámina y sobre la tapa. Cada una tiene:
   - **Ranura de riel** a distinta altura en cada lado, para que el módulo no entre al revés.
@@ -54,12 +53,11 @@ El mismo script genera el concepto B para 40, 60 y 80 mm. Cada tamaño tiene su 
 | Ventilador | Cantidad | Carpeta | Alto del módulo | Fondo del módulo (sin manijas) | Unión |
 | --- | --- | --- | --- | --- | --- |
 | 40 × 40 × 20 mm | 5 | `F58HS_QR_modulo_40mm_x5` | 59 mm | 64.5 mm | 10 tornillos M3 × 30 + 10 tuercas |
-| 60 × 60 × 25 mm | 5 | `F58HS_QR_modulo_60mm_x5` | 79 mm | 82.5 mm | 10 tornillos M3 × 35 + 10 tuercas |
-| 80 × 80 × 25 mm | 4 | `F58HS_QR_modulo_80mm_x4` | 99 mm | 101.8 mm | 8 tornillos M3 × 35 + 8 tuercas |
+| 60 × 60 × 25 mm | 5 | `F58HS_QR_modulo_60mm_x5` | 79 mm | 80.5 mm | 10 tornillos M3 × 35 + 10 tuercas |
+| 80 × 80 × 25 mm | 4 | `F58HS_QR_modulo_80mm_x4` | 99 mm | 98.5 mm | 8 tornillos M3 × 35 + 8 tuercas |
 
 - **80 mm va con 4 ventiladores:** 5 de 80 mm caben en 430 mm, pero con paredes de 5 mm entre ellos y sin espacio para el número y el LED. La cantidad se cambia con el segundo argumento del script.
 - **La transición crece con el ventilador** para que sus paredes no pasen de unos 30 grados: 23 mm para 40 mm, 34 mm para 60 mm y 52 mm para 80 mm.
-- **La persiana lleva más lamas** con ventiladores grandes, de unos 13 mm cada una: 3 lamas para 40 mm, 5 para 60 mm y 6 para 80 mm.
 - **El módulo sobresale más** bajo la lámina y sobre la tapa: unos 15 mm con 40 mm, 25 mm con 60 mm y 35 mm con 80 mm, por arriba y por abajo. Hay que confirmarlo contra el gabinete.
 
 | 60 mm | 80 mm |
@@ -77,11 +75,10 @@ El mismo script genera el concepto B para 40, 60 y 80 mm. Cada tamaño tiene su 
 | --- | --- |
 | `00_ensamble_completo.step` | Disipador de referencia, receptores y módulo instalado |
 | `01a_marco_frontal.step` | Marco frontal: rejillas, alojamientos de ventilador, manijas |
-| `01b_cuerpo_trasero.step` | Cuerpo trasero: persianas, pleno, trabas y rieles |
-| `02_lama_persiana.step` | Una lama (van 15) |
+| `01b_cuerpo_trasero.step` | Cuerpo trasero: pleno, trabas y rieles |
 | `03_empaque_salida.step` | Empaque de la cara de salida |
 | `04_receptor_izquierdo.step` / `05_receptor_derecho.step` | Receptores fijos al disipador |
-| `10_modulo_completo_repuesto.step` | Módulo de repuesto completo: carcasa, ventiladores, lamas, empaque, pasadores, tornillos, tuercas y conector |
+| `10_modulo_completo_repuesto.step` | Módulo de repuesto completo: carcasa, ventiladores, empaque, pasadores, tornillos, tuercas y conector |
 
 El ventilador, el conector y el disipador son referencias simplificadas.
 
@@ -101,9 +98,11 @@ python3 cad/generar_quick_release.py 60 5
 python3 cad/generar_quick_release.py 80 4
 ```
 
-El script revisa que no haya interferencias entre la carcasa, los receptores, el disipador, los ventiladores, las lamas y el conector. También verifica que cada ventilador pueda entrar por detrás del marco frontal sin tocarlo, que tornillos y tuercas no choquen y que cada pieza sea un solo sólido. Ningún caso interfiere: 75 revisiones con 40 mm, 85 con 60 mm y 74 con 80 mm.
+El script revisa que no haya interferencias entre la carcasa, los receptores, el disipador, los ventiladores y el conector. También verifica que cada ventilador pueda entrar por detrás del marco frontal sin tocarlo, que tornillos y tuercas no choquen y que cada pieza sea un solo sólido. Ningún caso interfiere: 60 revisiones con 40 mm, 60 con 60 mm y 50 con 80 mm.
 
 ## Supuestos y puntos abiertos
+
+- **Sin persianas antirretorno.** Se quitaron las lamas el 11-dic-2026. Con el pleno unificado, si un ventilador se detiene, parte del aire de los demás se devuelve por su abertura y sale por su rejilla. El brief pedía evitar la recirculación, así que hay que validar con el equipo térmico cuánto cae el flujo con un ventilador detenido, o resolverlo de otra forma (por ejemplo, alarma por tacómetro y cambio rápido del módulo).
 
 - **Ancho total de 454 mm.** Los receptores sobresalen 12 mm por cada lado del disipador de 430 mm. Hay que confirmar que hay ese espacio en el gabinete; si no, se pueden meter dentro de los 430 mm, sacrificando los canales de aletas de los extremos.
 - **Se pierde todo el flujo durante el cambio.** Según el reporte térmico Rev A, con todos los ventiladores detenidos el SFP más caliente tarda 19 minutos en hacer la mitad de su subida y se estabiliza dentro del límite absoluto, así que un cambio de 2 minutos no debería comprometerlo. Hay que confirmarlo con el equipo térmico.

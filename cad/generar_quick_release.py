@@ -6,13 +6,13 @@ Cambios frente al concepto A (revisión del 10-dic-2026):
   1. Salida de aire unificada: un solo pleno de 430 mm hacia las aletas.
   2. 5 ventiladores de 40 mm (paso 86 mm).
   3. El quick release es del módulo completo (carcasa + 5 ventiladores +
-     persianas + pleno), no de cada ventilador.
+     pleno), no de cada ventilador.
   4. El módulo se sujeta por los extremos laterales: dos receptores fijos
      atornillados a los lados del disipador, con riel, traba de clic y,
      en el derecho, el conector blind-mate.
 
-Se mantiene una persiana antirretorno detrás de cada ventilador: con el pleno
-unificado, un ventilador detenido sería el camino de retorno del aire.
+Sin persianas antirretorno (retiradas el 11-dic-2026): con el pleno unificado,
+un ventilador detenido deja un camino de retorno del aire por su abertura.
 
 Sistema de coordenadas (mm):
   X = a lo largo del lado de los SFP (0 ... 430)
@@ -53,18 +53,14 @@ Z_TOP = ZC + HALF + WALL
 
 DIN = F / 2 + 1          # semiabertura de la entrada del pleno por ventilador
 
-# Lamas de la persiana: unos 13 mm de alto cada una, mínimo 3
-NS = max(3, round((2 * DIN - 3) / 13))
-SLAT_H = (2 * DIN - 3) / NS
-
 # Posiciones en Y, desde la salida hacia el frente
 Y_OUT = -1.0             # cara de salida del módulo (empaque hasta Y = 0)
 Y_TAP = -4.0             # fin de la transición
 # Transición con paredes a ~30 grados como máximo (mínimo 23 mm)
 L_TAPER = max(23.0, round(1.75 * (DIN + 0.5 - H_T / 2)))
-Y_STR = Y_TAP - L_TAPER  # fin del tramo recto (giro de las lamas)
-Y_BH1 = Y_STR - max(12.0, SLAT_H + 2)
-Y_BH0 = Y_BH1 - 2.0      # mampara con las persianas
+Y_STR = Y_TAP - L_TAPER  # fin del tramo recto
+Y_BH1 = Y_STR - 12.0     # tramo recto: aloja tornillos y tuercas de unión
+Y_BH0 = Y_BH1 - 2.0      # mampara trasera de los ventiladores
 Y_FAN1 = Y_BH0 - 0.5     # cara trasera del ventilador
 Y_FAN0 = Y_FAN1 - FD
 Y_FR = Y_FAN0 - 3.0      # cara frontal (placa con rejilla de 3 mm)
@@ -118,12 +114,6 @@ def mx(xa, xb, side):
     return (xa, xb) if side == "L" else (W - xb, W - xa)
 
 
-def slat_layout():
-    z0, z1 = ZC - DIN + 1.5, ZC + DIN - 1.5
-    h = (z1 - z0) / NS
-    return z0, z1, h, [z0 + h * k for k in range(1, NS)]
-
-
 # --------------------------------------------------------------------------
 # 1. Carcasa del módulo (pieza principal del repuesto)
 # --------------------------------------------------------------------------
@@ -139,7 +129,6 @@ def make_housing():
                      Y_TAP, (*PLN_X, 0, H_T)))
     b = b.cut(box(*PLN_X, Y_TAP - 0.01, Y_OUT + 0.1, 0, H_T))
 
-    z0, z1, h, bars = slat_layout()
     fp = F / 2 + 0.5
     for xc in XC:
         # Alojamiento del ventilador, rejilla de dedos y pasadores
@@ -159,20 +148,9 @@ def make_housing():
             for sz in (-1, 1):
                 b = b.cut(cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 4.5,
                                 Y_FR - 1, Y_FAN0 + 0.1))
-        # Mampara: abertura de la persiana con travesaños
+        # Mampara: abertura libre de cada ventilador hacia el pleno
         b = b.cut(box(xc - DIN + 1.5, xc + DIN - 1.5, Y_BH0 - 0.1, Y_BH1 + 0.1,
-                      z0, z1))
-        for zb in bars:
-            b = b.union(box(xc - DIN + 1.5, xc + DIN - 1.5, Y_BH0, Y_BH1,
-                            zb - 1, zb + 1))
-        # Orejas de bisagra de las lamas
-        for k in range(NS):
-            zt = z1 - h * k
-            for s in (-1, 1):
-                xa, xb = sorted((xc + s * (DIN - 1.4), xc + s * (DIN - 0.1)))
-                ear = box(xa, xb, Y_BH1, Y_BH1 + 2.5, zt - 2.5, zt + 1)
-                ear = ear.cut(cyl_x(Y_BH1 + 0.9, zt - 0.8, 1.8, xa - 1, xb + 1))
-                b = b.union(ear)
+                      ZC - DIN + 1.5, ZC + DIN - 1.5))
         # Número de posición y LED de falla por ventilador
         num = (cq.Workplane("XZ", origin=(0, Y_FR, 0))
                .text(str(XC.index(xc) + 1), 7, -0.6, halign="center",
@@ -234,7 +212,7 @@ def split_housing(h):
     Marco frontal: placa con rejillas y los alojamientos abiertos por detrás,
     manijas y tramo delantero de los rieles. Los ventiladores entran por detrás
     y se fijan con los pasadores antivibración.
-    Cuerpo trasero: mampara con persianas, pleno, trabas, pulsadores, tramo
+    Cuerpo trasero: mampara, pleno, trabas, pulsadores, tramo
     trasero de los rieles y ranuras para las tuercas de unión.
     """
     front_region = box(0, W, Y_FR - 20, Y_BH0, Z_BOT - 10, Z_TOP + 5).union(
@@ -272,20 +250,6 @@ def make_joint_hardware():
         nut = nut.cut(cyl_y(x, z, 3.0, Y_NUT - 2, Y_NUT + 2))
         nuts.append(nut)
     return screws, nuts
-
-
-def make_slats():
-    z0, z1, h, _ = slat_layout()
-    out = []
-    for xc in XC:
-        for k in range(NS):
-            zt = z1 - h * k
-            s = box(xc - DIN + 1.6, xc + DIN - 1.6, Y_BH1, Y_BH1 + 0.8,
-                    zt - h - 1, zt + 1)
-            s = s.union(cyl_x(Y_BH1 + 0.9, zt - 0.8, 1.6,
-                              xc - DIN + 0.2, xc + DIN - 0.2))
-            out.append(s)
-    return out
 
 
 def make_outlet_gasket():
@@ -377,12 +341,10 @@ def make_heatsink_ref():
 
 
 # --------------------------------------------------------------------------
-def module_assembly(name, front, rear, slats, gasket, plug, loc=None):
+def module_assembly(name, front, rear, gasket, plug, loc=None):
     m = cq.Assembly(name=name, loc=loc)
     m.add(front, name="marco_frontal", color=cq.Color(0.15, 0.15, 0.17))
     m.add(rear, name="cuerpo_trasero", color=cq.Color(0.28, 0.28, 0.3))
-    for k, s in enumerate(slats):
-        m.add(s, name=f"lama_{k + 1}", color=cq.Color(0.6, 0.8, 0.95, 0.7))
     m.add(gasket, name="empaque_salida", color=cq.Color(0.05, 0.05, 0.05))
     m.add(plug, name="conector_macho_ref", color=cq.Color(1, 0.85, 0.3))
     screws, nuts = make_joint_hardware()
@@ -402,7 +364,6 @@ def module_assembly(name, front, rear, slats, gasket, plug, loc=None):
 def main():
     housing = make_housing()
     front, rear = split_housing(housing)
-    slats = make_slats()
     gasket = make_outlet_gasket()
     rl, rr = make_receiver("L"), make_receiver("R")
     plug, rec = make_plug(), make_receptacle()
@@ -411,7 +372,6 @@ def main():
     parts = {
         "01a_marco_frontal": front,
         "01b_cuerpo_trasero": rear,
-        "02_lama_persiana": slats[0],
         "03_empaque_salida": gasket,
         "04_receptor_izquierdo": rl,
         "05_receptor_derecho": rr,
@@ -419,7 +379,7 @@ def main():
     for name, wp in parts.items():
         cq.exporters.export(wp, os.path.join(OUT, f"{name}.step"))
 
-    module_assembly("modulo_ventiladores", front, rear, slats, gasket, plug).save(
+    module_assembly("modulo_ventiladores", front, rear, gasket, plug).save(
         os.path.join(OUT, "10_modulo_completo_repuesto.step"))
 
     asm = cq.Assembly(name=f"F58HS_QR_modulo_{int(F)}mm_x{N}")
@@ -428,7 +388,7 @@ def main():
     asm.add(rl, name="receptor_izquierdo", color=cq.Color(0.92, 0.92, 0.9))
     asm.add(rr, name="receptor_derecho", color=cq.Color(0.92, 0.92, 0.9))
     asm.add(rec, name="receptaculo_flotante_ref", color=cq.Color(1, 0.85, 0.3))
-    asm.add(module_assembly("modulo_ventiladores", front, rear, slats, gasket, plug))
+    asm.add(module_assembly("modulo_ventiladores", front, rear, gasket, plug))
     asm.save(os.path.join(OUT, "00_ensamble_completo.step"))
 
     print(f"Salida: {OUT}")
@@ -468,7 +428,6 @@ def main():
         sweep = box(XC[i] - F / 2, XC[i] + F / 2, Y_FAN0, Y_BH0 + 30,
                     ZC - F / 2, ZC + F / 2)
         checks.append((f"montaje_ventilador_{i+1}_por_detras", front, sweep))
-    checks += [(f"carcasa/lama_{k+1}", housing, s) for k, s in enumerate(slats)]
     bad = 0
     for nm, a, b in checks:
         v = a.intersect(b).val().Volume()
