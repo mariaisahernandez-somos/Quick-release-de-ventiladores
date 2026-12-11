@@ -14,9 +14,9 @@ El concepto A (un módulo por ventilador) sigue en el historial de git, en el co
 
 ## Cómo funciona
 
-- **Carcasa del módulo, en dos piezas** unidas con 8 tornillos M3 desde el frente e insertos roscados:
-  - **Marco frontal (`01a_marco_frontal`):** placa con rejillas de dedos, número 1 a 5 y orificio para LED por ventilador, manijas y tramo delantero de los rieles. Los 5 alojamientos de ventilador están abiertos por detrás.
-  - **Cuerpo trasero (`01b_cuerpo_trasero`):** pared con las persianas, pleno unificado hasta la boca de 430 × 24 mm, trabas con pulsadores y tramo trasero de los rieles.
+- **Carcasa del módulo, en dos piezas** unidas con tornillos M3 de cabeza cilíndrica (ISO 4762) y tuercas M3 (ISO 4032):
+  - **Marco frontal (`01a_marco_frontal`):** placa con rejillas de dedos, número y orificio para LED por ventilador, manijas y tramo delantero de los rieles. Los alojamientos de ventilador están abiertos por detrás. Los tornillos entran por el frente y la cabeza queda en un avellanado.
+  - **Cuerpo trasero (`01b_cuerpo_trasero`):** pared con las persianas, pleno unificado hasta la boca de 430 × 24 mm, trabas con pulsadores, tramo trasero de los rieles y una ranura por tuerca. Las ranuras se abren por la cara superior (fila de arriba) o la inferior (fila de abajo): la tuerca se deja caer, no puede girar y el tornillo la atrapa. No hacen falta insertos ni herramientas especiales.
 - **Persiana antirretorno por ventilador (`02_lama_persiana`, 3 lamas cada uno).** Con el pleno unificado, un ventilador detenido sería el camino por donde se devuelve el aire de los demás. Las lamas lo cierran por gravedad y contrapresión, y el aire las abre cuando el ventilador gira.
 - **Empaque de salida (`03_empaque_salida`).** Es una espuma EPDM de 1 mm en la cara de salida, comprimida contra el frente de la lámina, las aletas y la tapa.
 - **Receptores laterales (`04_receptor_izquierdo`, `05_receptor_derecho`).** Son dos piezas fijas que abrazan los extremos del disipador, con pestañas M3 bajo la lámina y sobre la tapa. Cada una tiene:
@@ -38,18 +38,40 @@ El concepto A (un módulo por ventilador) sigue en el historial de git, en el co
 1. Poner cada ventilador en su alojamiento del marco frontal, entrando por detrás, con la flecha de flujo hacia las aletas.
 2. Fijarlo con los 4 pasadores de goma desde el frente, a través de la placa.
 3. Conectar los cables al arnés interno que va al conector del extremo derecho.
-4. Cerrar con el cuerpo trasero y apretar los 8 tornillos M3. Conviene una junta delgada o un cordón de silicona entre las dos piezas para evitar fugas.
+4. Poner las tuercas M3 en sus ranuras del cuerpo trasero, cerrar con el marco frontal y apretar los tornillos desde el frente. Conviene una junta delgada o un cordón de silicona entre las dos piezas para evitar fugas.
 
-Para cambiar un ventilador de un módulo que se retiró del poste, se quitan los 8 tornillos, se cambia el ventilador y el módulo vuelve al inventario de repuestos.
+Para cambiar un ventilador de un módulo que se retiró del poste, se quitan los tornillos de la unión, se cambia el ventilador y el módulo vuelve al inventario de repuestos.
 
 ![Montaje de los ventiladores: marco frontal, ventiladores y cuerpo trasero](img/07_montaje_ventiladores.png)
 
 ![Corte por el centro del ventilador 1](img/05_corte.png)
 ![Planta a media altura: pleno unificado](img/06_planta_pleno_unificado.png)
 
+## Tamaños de ventilador
+
+El mismo script genera el concepto B para 40, 60 y 80 mm. Cada tamaño tiene su carpeta en `step/`.
+
+| Ventilador | Cantidad | Carpeta | Alto del módulo | Fondo del módulo (sin manijas) | Unión |
+| --- | --- | --- | --- | --- | --- |
+| 40 × 40 × 20 mm | 5 | `F58HS_QR_modulo_40mm_x5` | 59 mm | 64.5 mm | 10 tornillos M3 × 30 + 10 tuercas |
+| 60 × 60 × 25 mm | 5 | `F58HS_QR_modulo_60mm_x5` | 79 mm | 82.5 mm | 10 tornillos M3 × 35 + 10 tuercas |
+| 80 × 80 × 25 mm | 4 | `F58HS_QR_modulo_80mm_x4` | 99 mm | 101.8 mm | 8 tornillos M3 × 35 + 8 tuercas |
+
+- **80 mm va con 4 ventiladores:** 5 de 80 mm caben en 430 mm, pero con paredes de 5 mm entre ellos y sin espacio para el número y el LED. La cantidad se cambia con el segundo argumento del script.
+- **La transición crece con el ventilador** para que sus paredes no pasen de unos 30 grados: 23 mm para 40 mm, 34 mm para 60 mm y 52 mm para 80 mm.
+- **La persiana lleva más lamas** con ventiladores grandes, de unos 13 mm cada una: 3 lamas para 40 mm, 5 para 60 mm y 6 para 80 mm.
+- **El módulo sobresale más** bajo la lámina y sobre la tapa: unos 15 mm con 40 mm, 25 mm con 60 mm y 35 mm con 80 mm, por arriba y por abajo. Hay que confirmarlo contra el gabinete.
+
+| 60 mm | 80 mm |
+| --- | --- |
+| ![](img/10_ensamble_60mm.png) | ![](img/10_ensamble_80mm.png) |
+| ![](img/11_corte_60mm.png) | ![](img/11_corte_80mm.png) |
+
+![Unión con tornillo y tuerca (80 mm)](img/12_union_tornillo_tuerca_80mm.png)
+
 ## Archivos
 
-`step/F58HS_QR_modulo_40mm_x5/`
+`step/F58HS_QR_modulo_40mm_x5/` (los de 60 y 80 mm tienen los mismos archivos)
 
 | Archivo | Contenido |
 | --- | --- |
@@ -59,7 +81,7 @@ Para cambiar un ventilador de un módulo que se retiró del poste, se quitan los
 | `02_lama_persiana.step` | Una lama (van 15) |
 | `03_empaque_salida.step` | Empaque de la cara de salida |
 | `04_receptor_izquierdo.step` / `05_receptor_derecho.step` | Receptores fijos al disipador |
-| `10_modulo_completo_repuesto.step` | Módulo de repuesto completo: carcasa, ventiladores, lamas, empaque, pasadores y conector |
+| `10_modulo_completo_repuesto.step` | Módulo de repuesto completo: carcasa, ventiladores, lamas, empaque, pasadores, tornillos, tuercas y conector |
 
 El ventilador, el conector y el disipador son referencias simplificadas.
 
@@ -69,13 +91,17 @@ El ventilador, el conector y el disipador son referencias simplificadas.
 python3 cad/generar_quick_release.py
 ```
 
-Con otra cantidad de ventiladores, por ejemplo 4:
+Para 60 y 80 mm:
 
 ```bash
-python3 cad/generar_quick_release.py 40 4
+python3 cad/generar_quick_release.py 60 5
 ```
 
-El script revisa que no haya interferencias entre la carcasa, los receptores, el disipador, los ventiladores, las lamas y el conector. También verifica que cada ventilador pueda entrar por detrás del marco frontal sin tocarlo. Con 5 × 40 mm revisa 35 casos y ninguno interfiere.
+```bash
+python3 cad/generar_quick_release.py 80 4
+```
+
+El script revisa que no haya interferencias entre la carcasa, los receptores, el disipador, los ventiladores, las lamas y el conector. También verifica que cada ventilador pueda entrar por detrás del marco frontal sin tocarlo, que tornillos y tuercas no choquen y que cada pieza sea un solo sólido. Ningún caso interfiere: 75 revisiones con 40 mm, 85 con 60 mm y 74 con 80 mm.
 
 ## Supuestos y puntos abiertos
 
@@ -85,4 +111,4 @@ El script revisa que no haya interferencias entre la carcasa, los receptores, el
 - **Conector único** para los 5 ventiladores: PWM y alimentación compartidos y 5 tacómetros, con unas 8 vías (por ejemplo Micro-Fit BMI de 2 × 4 o 2 × 5). Falta definir 12 V o 48 V y el cableado interno.
 - **Fabricación:** el marco frontal y el cuerpo trasero miden 430 mm, así que para el piloto hay que imprimirlos en 2 o 3 tramos o usar una impresora grande. En serie se puede inyectar o hacer en lámina con las trabas como piezas aparte.
 - **El marco frontal es macizo entre ventiladores.** Para producción conviene vaciarla y dejar paredes de 2.5 mm.
-- **Espacio en altura y fibras:** se mantienen los supuestos del concepto A. El módulo sobresale unos 11 mm bajo la lámina y unos 12 mm sobre la tapa, y entra de frente por el lado de los SFP.
+- **Espacio en altura y fibras:** se mantienen los supuestos del concepto A. Con 40 mm, el módulo sobresale unos 15 mm bajo la lámina y unos 15 mm sobre la tapa, y entra de frente por el lado de los SFP.

@@ -21,7 +21,8 @@ Sistema de coordenadas (mm):
 
 Uso:
   python3 generar_quick_release.py            # 5 x 40 mm
-  python3 generar_quick_release.py 40 4       # tamaño de ventilador, cantidad
+  python3 generar_quick_release.py 60 5       # 5 x 60 mm
+  python3 generar_quick_release.py 80 4       # 4 x 80 mm
 """
 
 import os
@@ -46,28 +47,35 @@ P = W / N                # paso entre ventiladores
 XC = [P * (i + 0.5) for i in range(N)]
 
 HALF = F / 2 + 4         # semialto del módulo alrededor del ventilador
-WALL = 2.5
-Z_BOT = ZC - HALF - WALL          # -14.5 con 40 mm
-Z_TOP = ZC + HALF + WALL          #  38.5
-
-Y_FR = -64.5             # cara frontal del módulo
-Y_FAN0 = Y_FR + 3.0      # placa frontal con rejilla de 3 mm
-Y_FAN1 = Y_FAN0 + FD     # cara trasera del ventilador
-Y_BH0 = Y_FAN1 + 0.5     # mampara con las persianas
-Y_BH1 = Y_BH0 + 2.0
-Y_STR = -27.0            # fin del tramo recto (giro de las lamas)
-Y_TAP = -4.0             # fin de la transición
-Y_OUT = -1.0             # cara de salida del módulo (empaque hasta Y = 0)
+WALL = 5.5               # pared superior e inferior (aloja tornillo y tuerca M3)
+Z_BOT = ZC - HALF - WALL
+Z_TOP = ZC + HALF + WALL
 
 DIN = F / 2 + 1          # semiabertura de la entrada del pleno por ventilador
+
+# Lamas de la persiana: unos 13 mm de alto cada una, mínimo 3
+NS = max(3, round((2 * DIN - 3) / 13))
+SLAT_H = (2 * DIN - 3) / NS
+
+# Posiciones en Y, desde la salida hacia el frente
+Y_OUT = -1.0             # cara de salida del módulo (empaque hasta Y = 0)
+Y_TAP = -4.0             # fin de la transición
+# Transición con paredes a ~30 grados como máximo (mínimo 23 mm)
+L_TAPER = max(23.0, round(1.75 * (DIN + 0.5 - H_T / 2)))
+Y_STR = Y_TAP - L_TAPER  # fin del tramo recto (giro de las lamas)
+Y_BH1 = Y_STR - max(12.0, SLAT_H + 2)
+Y_BH0 = Y_BH1 - 2.0      # mampara con las persianas
+Y_FAN1 = Y_BH0 - 0.5     # cara trasera del ventilador
+Y_FAN0 = Y_FAN1 - FD
+Y_FR = Y_FAN0 - 3.0      # cara frontal (placa con rejilla de 3 mm)
 PLN_X = (2.5, W - 2.5)   # ancho interior del pleno unificado
 
 # Receptores laterales
 R_W = 16.0               # ancho del receptor fuera del disipador
-Y_RF = -66.0             # frente del receptor
-TONGUE = {"L": (2.5, 11.5), "R": (15.5, 24.5)}   # rieles a distinta altura
-LATCH_Z = (26.5, 33.5)
-Y_CATCH = -60.0          # cara de enganche del diente
+Y_RF = Y_FR - 1.5        # frente del receptor
+TONGUE = {"L": (ZC - 9.5, ZC - 0.5), "R": (ZC + 3.5, ZC + 12.5)}  # poka-yoke
+LATCH_Z = (Z_TOP - 12.0, Z_TOP - 5.0)
+Y_CATCH = Y_FR + 4.5     # cara de enganche del diente
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                    "step", f"F58HS_QR_modulo_{int(F)}mm_x{N}")
@@ -112,8 +120,8 @@ def mx(xa, xb, side):
 
 def slat_layout():
     z0, z1 = ZC - DIN + 1.5, ZC + DIN - 1.5
-    h = (z1 - z0) / 3
-    return z0, z1, h, [z0 + h, z0 + 2 * h]
+    h = (z1 - z0) / NS
+    return z0, z1, h, [z0 + h * k for k in range(1, NS)]
 
 
 # --------------------------------------------------------------------------
@@ -139,7 +147,8 @@ def make_housing():
         gd = F - 2
         b = b.cut(cyl_y(xc, ZC, gd, Y_FR - 1, Y_FAN0 + 0.1))
         grid = None
-        for i in range(-3, 4):
+        kg = int(gd / 2 / 7.6) + 1
+        for i in range(-kg, kg + 1):
             for g in (box(xc - gd / 2, xc + gd / 2, Y_FR, Y_FAN0,
                           ZC + i * 7.6 - 0.8, ZC + i * 7.6 + 0.8),
                       box(xc + i * 7.6 - 0.8, xc + i * 7.6 + 0.8, Y_FR, Y_FAN0,
@@ -157,7 +166,7 @@ def make_housing():
             b = b.union(box(xc - DIN + 1.5, xc + DIN - 1.5, Y_BH0, Y_BH1,
                             zb - 1, zb + 1))
         # Orejas de bisagra de las lamas
-        for k in range(3):
+        for k in range(NS):
             zt = z1 - h * k
             for s in (-1, 1):
                 xa, xb = sorted((xc + s * (DIN - 1.4), xc + s * (DIN - 0.1)))
@@ -168,9 +177,9 @@ def make_housing():
         num = (cq.Workplane("XZ", origin=(0, Y_FR, 0))
                .text(str(XC.index(xc) + 1), 7, -0.6, halign="center",
                      valign="center", kind="bold")
-               .translate((xc + 28, 0, ZC + 12)))
+               .translate((xc + F / 2 + 8, 0, ZC + 12)))
         b = b.cut(num)
-        b = b.cut(cyl_y(xc + 28, ZC + 1, 3.2, Y_FR - 1, Y_FR + 6))
+        b = b.cut(cyl_y(xc + F / 2 + 8, ZC + 1, 3.2, Y_FR - 1, Y_FR + 6))
 
     for side in ("L", "R"):
         sgn = -1 if side == "L" else 1
@@ -178,59 +187,98 @@ def make_housing():
         tz = TONGUE[side]
         b = b.union(box(*mx(-8.5, 0.1, side), Y_FR, Y_OUT - 1, *tz))
         # Traba en voladizo: anclada atrás, diente hacia afuera, pulsador
-        b = b.union(box(*mx(-6, 0.1, side), -12, -8, *LATCH_Z))
-        b = b.union(box(*mx(-6, -4.2, side), -78, -8, *LATCH_Z))
+        b = b.union(box(*mx(-6, 0.1, side), Y_STR - 4, Y_STR, *LATCH_Z))
+        b = b.union(box(*mx(-6, -4.2, side), Y_FR - 13.5, Y_STR, *LATCH_Z))
         prof = [(Y_CATCH, 0), (Y_CATCH, 2.0), (Y_CATCH + 2, 2.0),
                 (Y_CATCH + 6, 0)]
         tooth = (cq.Workplane("XY")
                  .polyline([(-6 - d, y) for y, d in prof]).close()
-                 .extrude(5).translate((0, 0, 27.5)))
+                 .extrude(5).translate((0, 0, LATCH_Z[0] + 1)))
         if side == "R":
             tooth = tooth.mirror("YZ", (W / 2, 0, 0))
         b = b.union(tooth)
-        pad = box(*mx(-11, -4, side), -80, -70, 25, 35)
+        pad = box(*mx(-11, -4, side), Y_FR - 15.5, Y_FR - 5.5,
+                  LATCH_Z[0] - 1.5, LATCH_Z[1] + 1.5)
         for i in range(4):
-            y = -79 + i * 2.5
-            pad = pad.union(box(*mx(-12, -10.9, side), y, y + 1.2, 25.5, 34.5))
+            y = Y_FR - 14.5 + i * 2.5
+            pad = pad.union(box(*mx(-12, -10.9, side), y, y + 1.2, LATCH_Z[0] - 1, LATCH_Z[1] + 1))
         b = b.union(pad)
         # Manija frontal en cada extremo (dedos), pulgar en el pulsador
-        lip = box(*mx(3, 33, side), -80, Y_FR + 0.1, Z_BOT, Z_BOT + 3)
-        lip = lip.union(box(*mx(3, 33, side), -80, -77, Z_BOT - 6, Z_BOT + 3))
+        lip = box(*mx(3, 33, side), Y_FR - 15.5, Y_FR + 0.1, Z_BOT, Z_BOT + 3)
+        lip = lip.union(box(*mx(3, 33, side), Y_FR - 15.5, Y_FR - 12.5,
+                              Z_BOT - 6, Z_BOT + 3))
         b = b.union(lip)
     return b
 
 
-# Unión marco frontal / cuerpo trasero: tornillos M3 desde el frente con
-# insertos roscados en el cuerpo trasero.
-JOINT_SCREWS = ([(x, Z_TOP - 3.0) for x in (8, 86, 215, 344, W - 8)] +
-                [(x, Z_BOT + 2.5) for x in (86, 215, 344)])
+# Unión marco frontal / cuerpo trasero: tornillo M3 de cabeza cilíndrica
+# (ISO 4762) desde el frente, en un avellanado del marco, y tuerca hexagonal M3
+# (ISO 4032) en una ranura del cuerpo trasero. La ranura se abre por la cara
+# superior (fila de arriba) o inferior (fila de abajo): la tuerca se deja caer
+# en ella, no puede girar y el tornillo la atrapa.
+_MID = [P * (i + 1) for i in range(N - 1)]       # entre ventiladores
+Z_JT = ZC + F / 2 + 6.0                          # eje de la fila superior
+Z_JB = ZC - F / 2 - 6.0                          # eje de la fila inferior
+JOINT_SCREWS = ([(x, Z_JT, +1) for x in [8.0] + _MID + [W - 8.0]] +
+                [(x, Z_JB, -1) for x in _MID])
+CB_D, CB_H = 6.0, 3.2          # avellanado para cabeza M3 (5.5 x 3 mm)
+NUT_AF, NUT_T = 5.5, 2.4       # tuerca M3: entre caras y espesor
+Y_NUT = Y_BH0 + 6.0            # centro de la tuerca en el cuerpo trasero
+_need = (Y_NUT + NUT_T / 2 + 1.5) - (Y_FR + CB_H)
+SCREW_L = next(L for L in (20, 25, 30, 35, 40, 45) if L >= _need)
 
 
 def split_housing(h):
     """Parte la carcasa justo detrás de los ventiladores.
 
-    Marco frontal: placa con rejillas y los 5 alojamientos abiertos por detrás,
+    Marco frontal: placa con rejillas y los alojamientos abiertos por detrás,
     manijas y tramo delantero de los rieles. Los ventiladores entran por detrás
     y se fijan con los pasadores antivibración.
-    Cuerpo trasero: mampara con persianas, pleno, trabas, pulsadores y tramo
-    trasero de los rieles.
+    Cuerpo trasero: mampara con persianas, pleno, trabas, pulsadores, tramo
+    trasero de los rieles y ranuras para las tuercas de unión.
     """
     front_region = box(0, W, Y_FR - 20, Y_BH0, Z_BOT - 10, Z_TOP + 5).union(
-        box(-20, W + 20, Y_FR - 1, Y_BH0, Z_BOT - 1, 25))
+        box(-20, W + 20, Y_FR - 1, Y_BH0, Z_BOT - 1, LATCH_Z[0] - 2))
     front = h.intersect(front_region)
     rear = h.cut(front_region)
-    for x, z in JOINT_SCREWS:
+    for x, z, side in JOINT_SCREWS:
         front = front.cut(cyl_y(x, z, 3.4, Y_FR - 1, Y_BH0 + 1))
-        front = front.cut(cyl_y(x, z, 6.0, Y_FR - 1, Y_FR + 3))   # avellanado
-        rear = rear.cut(cyl_y(x, z, 4.0, Y_BH0 - 1, Y_BH0 + 8))   # inserto M3
+        front = front.cut(cyl_y(x, z, CB_D, Y_FR - 1, Y_FR + CB_H))
+        rear = rear.cut(cyl_y(x, z, 3.4, Y_BH0 - 1, Y_NUT + 5))
+        # Ranura de la tuerca, abierta hacia afuera (arriba o abajo)
+        hw, ht = NUT_AF / 2 + 0.2, NUT_T / 2 + 0.25
+        corner = NUT_AF / 3 ** 0.5 + 0.15         # medio ancho entre vértices
+        if side > 0:
+            rear = rear.cut(box(x - hw, x + hw, Y_NUT - ht, Y_NUT + ht,
+                                z - corner, Z_TOP + 1))
+        else:
+            rear = rear.cut(box(x - hw, x + hw, Y_NUT - ht, Y_NUT + ht,
+                                Z_BOT - 1, z + corner))
     return front, rear
+
+
+def make_joint_hardware():
+    """Tornillos M3 y tuercas de la unión (referencia, comerciales)."""
+    screws, nuts = [], []
+    y_head = Y_FR + CB_H
+    for x, z, _ in JOINT_SCREWS:
+        sc = cyl_y(x, z, 5.5, y_head - 3.0, y_head).union(
+            cyl_y(x, z, 3.0, y_head, y_head + SCREW_L))
+        screws.append(sc)
+        nut = (cq.Workplane("XZ", origin=(0, Y_NUT - NUT_T / 2, 0))
+               .polygon(6, NUT_AF * 2 / 3 ** 0.5).extrude(-NUT_T)
+               .rotate((0, 0, 0), (0, 1, 0), 30)
+               .translate((x, 0, z)))
+        nut = nut.cut(cyl_y(x, z, 3.0, Y_NUT - 2, Y_NUT + 2))
+        nuts.append(nut)
+    return screws, nuts
 
 
 def make_slats():
     z0, z1, h, _ = slat_layout()
     out = []
     for xc in XC:
-        for k in range(3):
+        for k in range(NS):
             zt = z1 - h * k
             s = box(xc - DIN + 1.6, xc + DIN - 1.6, Y_BH1, Y_BH1 + 0.8,
                     zt - h - 1, zt + 1)
@@ -337,6 +385,11 @@ def module_assembly(name, front, rear, slats, gasket, plug, loc=None):
         m.add(s, name=f"lama_{k + 1}", color=cq.Color(0.6, 0.8, 0.95, 0.7))
     m.add(gasket, name="empaque_salida", color=cq.Color(0.05, 0.05, 0.05))
     m.add(plug, name="conector_macho_ref", color=cq.Color(1, 0.85, 0.3))
+    screws, nuts = make_joint_hardware()
+    for j, (sc, nt) in enumerate(zip(screws, nuts)):
+        m.add(sc, name=f"tornillo_M3x{SCREW_L}_{j + 1}",
+              color=cq.Color(0.75, 0.75, 0.78))
+        m.add(nt, name=f"tuerca_M3_{j + 1}", color=cq.Color(0.75, 0.75, 0.78))
     for i, xc in enumerate(XC):
         m.add(make_fan(xc), name=f"ventilador_{i + 1}_ref",
               color=cq.Color(0.4, 0.4, 0.45))
@@ -379,12 +432,24 @@ def main():
     asm.save(os.path.join(OUT, "00_ensamble_completo.step"))
 
     print(f"Salida: {OUT}")
+    print(f"  Unión: {len(JOINT_SCREWS)} tornillos M3x{SCREW_L} ISO 4762 + "
+          f"{len(JOINT_SCREWS)} tuercas M3 ISO 4032")
     for name, wp in parts.items():
         v = wp.val()
         bb = v.BoundingBox()
+        ns = wp.solids().size()
+        if ns != 1:
+            print(f"  AVISO {name}: {ns} solidos separados (deberia ser 1)")
         print(f"  {name:24s} valido={v.isValid()} vol={v.Volume()/1000:7.1f} cm3 "
               f"bbox={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
-    checks = [("marco_frontal/cuerpo_trasero", front, rear),
+    screws, nuts = make_joint_hardware()
+    checks = [("marco_frontal/cuerpo_trasero", front, rear)]
+    for j, (sc, nt) in enumerate(zip(screws, nuts)):
+        checks += [(f"tornillo_{j+1}/marco", sc, front),
+                   (f"tornillo_{j+1}/cuerpo", sc, rear),
+                   (f"tuerca_{j+1}/cuerpo", nt, rear),
+                   (f"tuerca_{j+1}/tornillo", nt, sc)]
+    checks += [
               ("carcasa/receptor_izq", housing, rl),
               ("carcasa/receptor_der", housing, rr),
               ("carcasa/disipador", housing, hs),
