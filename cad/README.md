@@ -10,7 +10,7 @@ El concepto B está adaptado a tres ventiladores comerciales. Hay un STEP por ve
 
 Ninguno de los tres es contrarrotante, así que el antirretorno son **dos ventiladores iguales en serie en cada posición**: si uno se detiene, el otro sigue empujando hacia las aletas (ver «Antirretorno»).
 
-También hay una versión de cada ventilador con **uno solo por posición y sin antirretorno**, para comparar (ver «Versiones con un solo ventilador por posición»).
+También hay una versión de cada ventilador con **uno solo por posición y sin antirretorno**, para comparar, con sus piezas en STL (ver «Versiones con un solo ventilador por posición»).
 
 ## Revisiones
 
@@ -27,6 +27,7 @@ También hay una versión de cada ventilador con **uno solo por posición y sin 
   - Antirretorno con dos ventiladores en serie.
   - Dos cables y dos conectores por posición.
   - Versiones con un solo ventilador por posición, sin antirretorno, para comparar.
+  - Piezas en STL y vista explosionada de las versiones sin antirretorno.
 
 El concepto A sigue en el historial de git, en el commit `fbbbf9c`. Su vista explosionada está en `img/09_explosionada_concepto_A.png`. La versión con contrarrotantes está en el commit `be98f81`, y sus STEP siguen en `step/F58HS_QR_modulo_*` (ver «Alternativas»).
 
@@ -260,6 +261,10 @@ La tarjeta, los empaques y las demás posiciones no se mueven.
   - **Corriente:** a velocidad máxima pasan 4.7 A (9WPA), 7 A (PFC) o 4.6 A (QFR).
   - **Vías:** con unos 5 A por vía, la alimentación y la tierra necesitan 2 vías cada una, así que alcanza un conector de 2 × 5 vías.
 
+- **Piezas en STL:** cada versión tiene un ZIP con sus piezas, nombradas con su cantidad (ver «Piezas en STL»).
+
+![Vista explosionada con 9WPA0612P4G001 sin antirretorno: cada pieza con su nombre y su cantidad, como en los STL](img/08_explosionada_piezas_60mm_9WPA0612P4G001_sin_antirretorno.png)
+
 | 9WPA0612P4G001, sin antirretorno | PFC0612DE-F00, sin antirretorno | QFR0812UHEVN9, sin antirretorno |
 | --- | --- | --- |
 | ![](img/10_ensamble_60mm_9WPA0612P4G001_sin_antirretorno.png) | ![](img/10_ensamble_60mm_PFC0612DE-F00_sin_antirretorno.png) | ![](img/10_ensamble_80mm_QFR0812UHEVN9_sin_antirretorno.png) |
@@ -293,6 +298,22 @@ Cada carpeta (por ejemplo `step/F58HS_QR_60mm_9WPA0612P4G001/`) tiene:
 
 En los ensambles, cada ventilador lleva su posición y su letra en el nombre, por ejemplo `ventilador_9WPA0612P4G001_1A_ref`. Sin antirretorno lleva solo la posición, por ejemplo `ventilador_9WPA0612P4G001_1_ref`. El ventilador, los conectores y el disipador son referencias simplificadas.
 
+### Piezas en STL
+
+Cada versión sin antirretorno tiene un ZIP con sus piezas en STL:
+
+| Archivo | Piezas |
+| --- | --- |
+| `stl/F58HS_QR_60mm_9WPA0612P4G001_sin_antirretorno_stl.zip` | 14 distintas, 41 en total |
+| `stl/F58HS_QR_60mm_PFC0612DE-F00_sin_antirretorno_stl.zip` | 14 distintas, 41 en total |
+| `stl/F58HS_QR_80mm_QFR0812UHEVN9_sin_antirretorno_stl.zip` | 14 distintas, 35 en total |
+
+- **Nombres:** cada pieza distinta va una sola vez, con su nombre y la cantidad entre paréntesis, por ejemplo `02_empaque_ventilador (5).stl` o `tornillo_PT_3x12 (8).stl`. Las piezas numeradas son las de la carpeta de cada STEP.
+- **Coordenadas:** en milímetros y en las del ensamble, así que al abrirlas juntas cada pieza queda en su lugar. Las que se repiten están en la posición 1.
+- **Malla:** cerrada, con una desviación máxima de 0.02 mm. El volumen de cada STL coincide con el del STEP, con 0.11 % de diferencia o menos.
+- **No incluye** el disipador de referencia, que es parte del switch.
+- **Para imprimir el piloto** sirven la tapa, el cuerpo y los receptores. La tapa y el cuerpo miden 430 y 454 mm de ancho (ver «Fabricación» en «Supuestos y puntos abiertos»). Los ventiladores, la tarjeta, los conectores, los cables y los tornillos son referencias simplificadas de piezas comerciales.
+
 ## Regenerar
 
 ```bash
@@ -311,6 +332,12 @@ Para la versión con un solo ventilador por posición y sin antirretorno, se agr
 
 ```bash
 python3 cad/generar_quick_release.py 9WPA0612P4G001 sin_antirretorno
+```
+
+Para los ZIP con las piezas en STL, después de generar el STEP (acepta varios STEP a la vez):
+
+```bash
+python3 cad/exportar_stl.py cad/step/F58HS_QR_60mm_9WPA0612P4G001_sin_antirretorno.step
 ```
 
 Sin argumentos genera la versión con 9WPA0612P4G001 en pares. Con un tamaño y una cantidad, genera la versión con contrarrotantes, por ejemplo `60 5`. Con un tercer argumento usa un ventilador estándar de ese fondo, sin antirretorno, por ejemplo `60 5 25`.
