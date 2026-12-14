@@ -1,4 +1,245 @@
-# F58-HS: quick release del módulo de ventiladores (concepto B)
+# F58-HS: quick release de los ventiladores
+
+Este README tiene dos conceptos:
+
+- **Concepto C (vigente): quick release en cada ventilador.** Cada ventilador va en un portaventilador, una pieza adicional que se saca y se mete sola. La carcasa queda fija al disipador.
+- **Concepto B (anterior): quick release del módulo completo.** Está más abajo, sin cambios.
+
+## Concepto C: quick release en cada ventilador
+
+**Revisión del 14 de diciembre de 2026:**
+
+- **Quick release por ventilador:** el quick release es de cada ventilador, no del módulo completo. Se quitaron los receptores laterales, los rieles, las trabas de los extremos y el conector blind-mate del módulo.
+- **Carcasa fija:** queda atornillada al disipador.
+- **Portaventilador:** cada ventilador va en un portaventilador, una pieza adicional. El ventilador comercial no se modifica: se sujeta con 4 tornillos por sus propios agujeros.
+- **Entrada de 85 mm:** la entrada a las aletas mide 85 mm de alto (la altura marcada en rosado), igual que las aletas del reporte térmico.
+- **Sin antirretorno:** va un ventilador por alojamiento, como en las versiones «sin antirretorno» del concepto B (ver «Supuestos y puntos abiertos»).
+
+| Ventilador | STEP | Ventiladores | Carcasa: ancho × fondo × alto |
+| --- | --- | --- | --- |
+| Sanyo Denki 9WPA0612P4G001, 60 × 60 × 25 mm | `step/F58HS_QR_por_ventilador_60mm_9WPA0612P4G001.step` | 5 | 430 × 65.5 × 93 mm |
+| Delta PFC0612DE-F00, 60 × 60 × 38 mm | `step/F58HS_QR_por_ventilador_60mm_PFC0612DE-F00.step` | 5 | 430 × 78.5 × 93 mm |
+| Delta QFR0812UHEVN9, 80 × 80 × 38 mm | `step/F58HS_QR_por_ventilador_80mm_QFR0812UHEVN9.step` | 4 | 430 × 78.5 × 106.7 mm |
+
+Con las manijas, el fondo es de 83.5 mm con la 9WPA y de 96.5 mm con la PFC y la QFR. Las imágenes muestran la versión con 9WPA0612P4G001, salvo donde se indica.
+
+![Ensamble: carcasa fija y 5 portaventiladores](img/20_ensamble_qr_por_ventilador_60mm_9WPA0612P4G001.png)
+
+### Cómo se cambia un ventilador
+
+En el poste, con una mano y sin herramientas:
+
+1. **Sacar:** apretar con el pulgar el pulsador estriado contra la manija y tirar de la manija. El portaventilador sale con su ventilador, y su conector se desacopla solo.
+2. **Meter el repuesto:** con el pulsador hacia el mismo lado que en los demás. Solo entra así: la quilla de abajo y el brazo de la traba solo caben en sus ranuras (poka-yoke).
+3. **Empujar hasta el clic.** El conector se acopla solo con el de la tarjeta. El frente queda apoyado en la carcasa: si no está trabado, el empaque del ventilador lo empuja hacia afuera y se ve una luz.
+
+- **Los demás ventiladores siguen girando,** porque cada uno tiene su propio conector en la tarjeta.
+- **Número del alojamiento:** está grabado en la carcasa, bajo el frente de cada portaventilador, y es el mismo de la alarma.
+
+![Portaventilador 3 afuera: se ven el empaque en la mampara, la ranura de la quilla y el conector de la tarjeta](img/21_portaventilador_afuera_60mm_9WPA0612P4G001.png)
+
+### Piezas
+
+![Vista explosionada con el nombre y la cantidad de cada pieza](img/24_explosionada_qr_por_ventilador_60mm_9WPA0612P4G001.png)
+
+- **Carcasa (`01_carcasa`), fija.** Es una sola pieza con:
+  - los alojamientos numerados;
+  - la mampara, con una salida redonda por ventilador;
+  - el pleno unificado hasta la boca de 406 × 85 mm entre los rieles del disipador;
+  - el canal de la tarjeta y las ventanas de las trabas.
+
+  Se atornilla con 4 tornillos M4 × 20 a las puntas de los rieles del disipador. Los tornillos entran desde el frente por tubos de acceso en los extremos. La carcasa está aligerada con bolsillos que dejan paredes de 2.5 mm.
+- **Portaventilador (`02_portaventilador`), uno por ventilador.** Es la pieza adicional que se cambia en campo:
+  - **Camisa:** rodea el ventilador con 0.3 mm de holgura y entra en su alojamiento con 0.5 mm.
+  - **Frente:** rejilla de dedos de 7.6 mm de paso y agujeros para los 4 tornillos del ventilador. Tapa 3 mm del borde del alojamiento.
+  - **Manija y traba:** un brazo en voladizo sobre la camisa, con un diente que entra en una ventana de la carcasa y queda 1.3 mm detrás de un labio de 2.5 mm. El pulsador va sobre la manija, y la manija es su tope, así que el brazo no se puede forzar.
+  - **Quilla:** un canal bajo la camisa, a la derecha, que lleva el receptáculo del conector y el cable del ventilador.
+- **Empaque del ventilador (`03_empaque_ventilador`).** Es una junta comercial de silicona o EPDM de 3 mm, pegada a la mampara alrededor de la salida redonda. El ventilador la comprime a 2 mm al entrar, y con eso cumple tres funciones:
+  - sella la salida;
+  - aísla la vibración;
+  - empuja el portaventilador contra el diente, así que no queda juego que suene con la vibración.
+- **Empaque de salida (`04_empaque_salida`).** Es una espuma EPDM de 1 mm entre la carcasa y el disipador: va sobre las puntas de los rieles, el borde de la base y el borde del shroud.
+- **Tarjeta de ventiladores (`05_tarjeta_ventiladores_ref`).** Es un circuito impreso fijo en un canal bajo la mampara, abierto por debajo:
+  - Tiene un conector acodado frente a la quilla de cada alojamiento.
+  - El conector del cable al controlador sale por el extremo izquierdo.
+  - Se atornilla a tetones del canal con tornillos autorroscantes PT 3 × 8.
+- **Comerciales:** los ventiladores, sus tornillos (4 por ventilador), los receptáculos flotantes, los conectores de la tarjeta y los tornillos M4 y PT.
+
+| Repuesto: portaventilador con su ventilador | Corte por el centro del ventilador 1 |
+| --- | --- |
+| ![](img/25_portaventilador_repuesto_60mm_9WPA0612P4G001.png) | ![](img/22_corte_portaventilador_60mm_9WPA0612P4G001.png) |
+
+### El ventilador no se modifica
+
+- **Sujeción:** va con 4 tornillos autorroscantes estándar de ventilador, desde el frente del portaventilador, por los agujeros del propio ventilador. No se perfora, recorta ni pega nada en el ventilador.
+- **Orientación:** el ventilador entra en la camisa por detrás.
+  - Con el flujo hacia las aletas, su cable cae en el paso del piso de la camisa, que está junto a la cara de salida.
+  - Volteado, el cable queda adelante, contra el frente, y no tiene por dónde salir, porque la holgura alrededor del marco es de 0.3 mm.
+  - Igual conviene marcar una flecha de flujo en la camisa.
+- **Cable:** baja por el paso del piso, corre por la quilla y llega al receptáculo, en unos 38 mm de recorrido.
+  - Lo ideal es pedir el ventilador con el cable corto y el terminal del receptáculo, si el fabricante lo ofrece como opción de pedido. Hay que confirmarlo con Sanyo Denki o Delta.
+  - Si no, en el taller se corta el cable a unos 45 mm y se crimpan los terminales.
+  - En los dos casos, el marco, el rotor y los agujeros del ventilador quedan como vienen.
+- **Para cambiar el ventilador de un portaventilador (en el taller):** quitar los 4 tornillos, sacar el receptáculo de la quilla y sacar el ventilador por detrás.
+
+### Conector
+
+![Corte por la quilla: el receptáculo del portaventilador acoplado al conector de la tarjeta](img/23_corte_quilla_conector_60mm_9WPA0612P4G001.png)
+
+- **Receptáculo flotante en la quilla:** es del tipo Molex Mini-Fit BMI del brief, con 4 vías: alimentación, tierra, PWM y tacómetro. Flota 0.8 mm para absorber las tolerancias, y se acopla solo al conector acodado de la tarjeta al empujar el portaventilador.
+- **Corriente:** cada ventilador pide como máximo 0.93 A (9WPA), 1.4 A (PFC) o 1.15 A (QFR).
+- **Poka-yoke:** el conector va en la quilla, que solo entra en una posición, y además es polarizado.
+- **Alarma por alojamiento:** cada conector de la tarjeta lleva su tacómetro, así que el controlador sabe qué alojamiento falló. El número de la alarma es el grabado en la carcasa.
+- **Hot-swap:** el conector se acopla con tensión, así que conviene que la tarjeta limite la corriente de arranque de cada salida.
+
+### Traba
+
+| Ventilador | Brazo hasta el pulsador | Para soltar, el pulsador baja | En el tope de la manija | Al entrar |
+| --- | --- | --- | --- | --- |
+| 9WPA0612P4G001 | 31 mm | 3.8 mm (0.95 %) | 4.2 mm (1.05 %) | 0.93 % |
+| PFC0612DE-F00 y QFR0812UHEVN9 | 44 mm | 2.8 mm (0.34 %) | 4.2 mm (0.52 %) | 0.32 % |
+
+- **Porcentajes:** son la deformación máxima del brazo, calculada como viga en voladizo.
+- **Margen en el tope:** el diente baja 1.76 mm con la 9WPA y 2.43 mm con la PFC y la QFR. Las dos cifras pasan los 1.6 mm que necesita para soltarse.
+- **Material:** las deformaciones quedan bajo el 1.5 % que se suele tomar como límite para trabas de uso repetido en plásticos como PC/ABS o ASA. Hay que confirmarlo con el material elegido y con la prueba de 50 ciclos del brief.
+
+### Medidas de cada versión
+
+| Ventilador | Alojamientos | Paso | Carcasa: ancho × fondo × alto | Fondo con manijas | Portaventilador: ancho × fondo × alto | Plástico: carcasa / portaventilador |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9WPA0612P4G001 | 5 | 81.2 mm | 430 × 65.5 × 93 mm | 83.5 mm | 71.6 × 43 × 82.8 mm | 371 / 26 cm³ |
+| PFC0612DE-F00 | 5 | 81.2 mm | 430 × 78.5 × 93 mm | 96.5 mm | 71.6 × 56 × 82.8 mm | 442 / 34 cm³ |
+| QFR0812UHEVN9 | 4 | 101.5 mm | 430 × 78.5 × 106.7 mm | 96.5 mm | 91.6 × 56 × 102.8 mm | 468 / 46 cm³ |
+
+- **Altura:** el disipador va de 11 mm bajo la raíz de las aletas (base) a 87 mm sobre ella (shroud).
+  - Con los de 60 mm, la carcasa queda dentro de ese alto: va de 5 mm bajo la raíz a 1 mm sobre el shroud.
+  - Con el de 80 mm sobresale 3.3 mm bajo la base y 5.4 mm sobre el shroud.
+- **Ruta del aire:** de cada ventilador, el aire pasa por la salida redonda de la mampara a un tramo recto de 13 mm sobre el canal de la tarjeta. Luego sigue a un difusor de 20 mm que abre hasta los 85 mm.
+  - Con los de 60 mm, el difusor abre 31° por lado, el mismo criterio de unos 30° del concepto B.
+  - Con el de 80 mm abre 6°.
+
+| 9WPA0612P4G001 | PFC0612DE-F00 | QFR0812UHEVN9 |
+| --- | --- | --- |
+| ![](img/20_ensamble_qr_por_ventilador_60mm_9WPA0612P4G001.png) | ![](img/20_ensamble_qr_por_ventilador_60mm_PFC0612DE-F00.png) | ![](img/20_ensamble_qr_por_ventilador_80mm_QFR0812UHEVN9.png) |
+| ![](img/22_corte_portaventilador_60mm_9WPA0612P4G001.png) | ![](img/22_corte_portaventilador_60mm_PFC0612DE-F00.png) | ![](img/22_corte_portaventilador_80mm_QFR0812UHEVN9.png) |
+| ![](img/25_portaventilador_repuesto_60mm_9WPA0612P4G001.png) | ![](img/25_portaventilador_repuesto_60mm_PFC0612DE-F00.png) | ![](img/25_portaventilador_repuesto_80mm_QFR0812UHEVN9.png) |
+
+### Archivos
+
+| Archivo | Contenido |
+| --- | --- |
+| `step/F58HS_QR_por_ventilador_60mm_9WPA0612P4G001.step` | Disipador de referencia de 85 mm, carcasa, tarjeta y los 5 portaventiladores con sus ventiladores |
+| `step/F58HS_QR_por_ventilador_60mm_PFC0612DE-F00.step` | Lo mismo, con PFC0612DE-F00 |
+| `step/F58HS_QR_por_ventilador_80mm_QFR0812UHEVN9.step` | Lo mismo, con 4 QFR0812UHEVN9 |
+
+Cada STEP tiene una carpeta con el mismo nombre y sus piezas:
+
+| Archivo | Contenido |
+| --- | --- |
+| `01_carcasa.step` | Carcasa fija |
+| `02_portaventilador.step` | Portaventilador, sin el ventilador |
+| `03_empaque_ventilador.step` | Empaque comercial del ventilador |
+| `04_empaque_salida.step` | Empaque de salida |
+| `05_tarjeta_ventiladores_ref.step` | Tarjeta con sus conectores, como referencia para diseñar el circuito impreso |
+| `10_portaventilador_con_ventilador_repuesto.step` | El repuesto: portaventilador con su ventilador, tornillos, cable y receptáculo |
+
+En los ensambles, cada portaventilador es un subensamble `portaventilador_con_ventilador_N`, donde N es el número del alojamiento. El ventilador, los conectores, los cables y el disipador son referencias simplificadas.
+
+### Piezas en STL
+
+| Archivo | Piezas |
+| --- | --- |
+| `stl/F58HS_QR_por_ventilador_60mm_9WPA0612P4G001_stl.zip` | 13 distintas, 64 en total |
+| `stl/F58HS_QR_por_ventilador_60mm_PFC0612DE-F00_stl.zip` | 13 distintas, 64 en total |
+| `stl/F58HS_QR_por_ventilador_80mm_QFR0812UHEVN9_stl.zip` | 13 distintas, 53 en total |
+
+- **Nombres:** cada pieza distinta va una sola vez, con la cantidad entre paréntesis, por ejemplo `02_portaventilador (5).stl` o `tornillo_ventilador (20).stl`.
+- **Reglas:** son las mismas del concepto B (ver «Piezas en STL» más abajo):
+  - milímetros y coordenadas del ensamble;
+  - malla cerrada, con 0.02 mm de desviación máxima;
+  - volumen igual al del STEP, con 0.11 % de diferencia o menos;
+  - sin el disipador de referencia.
+- **Para imprimir el piloto** sirven la carcasa y los portaventiladores. La carcasa mide 430 mm de ancho; los portaventiladores son pequeños.
+
+### Regenerar
+
+```bash
+python3 cad/generar_qr_por_ventilador.py 9WPA0612P4G001
+```
+
+```bash
+python3 cad/generar_qr_por_ventilador.py PFC0612DE-F00
+```
+
+```bash
+python3 cad/generar_qr_por_ventilador.py QFR0812UHEVN9
+```
+
+Para los ZIP con las piezas en STL, después de generar el STEP:
+
+```bash
+python3 cad/exportar_stl.py cad/step/F58HS_QR_por_ventilador_60mm_9WPA0612P4G001.step
+```
+
+El script hace estas revisiones:
+
+- **Interferencias:** entre la carcasa, el disipador, los empaques, la tarjeta, los conectores, los portaventiladores, los ventiladores, los tornillos y los cables. También entre portaventiladores vecinos.
+- **Montaje:**
+  - Cada portaventilador entra y sale por el frente sin tocar nada, con el brazo de la traba bajado lo justo para pasar el labio.
+  - El receptáculo llega derecho a su conector.
+  - La tarjeta entra por debajo.
+- **Retención:** si el portaventilador sale 0.5 mm, el diente choca con el labio.
+- **Tornillos y sólidos:** cada tornillo M4 rosca en su riel y cada PT en su tetón. Cada pieza es un solo sólido.
+
+Ningún caso interfiere. Hay 143 revisiones con cada ventilador de 60 mm y 118 con el de 80 mm.
+
+### Supuestos y puntos abiertos
+
+- **85 mm:** se tomó como el alto libre de la entrada a las aletas (la línea rosada), igual a las aletas del reporte térmico.
+- **Disipador de referencia:** es el del reporte térmico, con los 430 mm de ancho del brief:
+  - aletas de 85 × 1.5 mm a 18.5 mm de paso;
+  - base de 11 mm;
+  - rieles de 12 mm;
+  - shroud de 2 mm.
+
+  El reporte térmico usa 500 mm de ancho. Si queda así, basta cambiar `W` en el script.
+- **Rosca en los rieles:** la carcasa necesita 4 agujeros M4 de unos 12 mm de fondo en las puntas de los rieles, a 20 y 68 mm de la raíz de las aletas.
+  - El reporte térmico ya prevé que los rieles reciban los tornillos de la bandeja de ventiladores.
+  - Hay que confirmarlo con el diseño del disipador.
+- **Recirculación por un ventilador detenido:** sin antirretorno, por un ventilador detenido se devuelve aire de los demás.
+  - Se estiman 15–40 CFM con los de 60 mm y 27–70 CFM con el de 80 mm (ver «Antirretorno» en el concepto B).
+  - No cumple «sin recirculación» del brief.
+  - Si hace falta, el portaventilador puede llevar dos ventiladores en serie, como en el concepto B. El portaventilador y el alojamiento crecen 27 mm de fondo con la 9WPA y 40 mm con la PFC y la QFR.
+- **Durante el cambio,** el alojamiento queda abierto unos segundos, y por el hueco también se devuelve aire.
+  - El brief pide que, con un módulo retirado, los demás no recirculen aire por el hueco. Con el quick release por ventilador, eso solo se logra con una compuerta en cada salida, una pieza móvil como las que se descartaron por riesgo de atasco.
+  - Según el reporte térmico, aun con todos los ventiladores detenidos, el SFP más caliente tarda 19 minutos en hacer la mitad de su subida y se estabiliza dentro del límite. Un cambio de menos de 2 minutos no debería comprometerlo.
+  - Hay que confirmarlo con el equipo térmico.
+- **Receptáculo en la quilla:** su alojamiento está simplificado. Hay que ajustarlo a las trabas de panel del conector elegido.
+- **Salida del cable y agujeros del ventilador:** el paso del cable supone que el cable sale por la esquina inferior derecha, del lado de salida, y que los agujeros son de 4.3 mm. Hay que confirmarlo con el plano del ventilador elegido.
+- **Guantes:** el hueco detrás de la manija mide 11 mm de fondo. De ancho mide 28 mm con los de 60 mm y 50 mm con el de 80 mm, porque la manija pasa entre los tornillos del ventilador.
+  - Hay que probarlo con los guantes de los técnicos.
+  - Si queda justo, se alarga la manija unos milímetros.
+- **Antivibración (deseable del brief):** el empaque aísla la salida del ventilador. Si hace falta más, se pueden cambiar los 4 tornillos por pasadores antivibración de silicona comerciales, por los mismos agujeros.
+- **Material:** para exterior y 60 °C, ASA o PC/ABS con estabilizador UV. Hay que validar la traba con el material elegido.
+- **Validar en prototipo:**
+  - Cambio con guantes y con una mano, en menos de 2 minutos.
+  - 50 ciclos de inserción y retiro.
+  - Flujo y presión.
+  - Retorno con un ventilador detenido y con un alojamiento abierto.
+  - Ruido y vibración.
+
+**Frente al concepto B:**
+
+- **Lo que se gana:**
+  - Se cambia un ventilador sin sacar los demás ni detener el equipo.
+  - El repuesto es más pequeño y barato: un portaventilador con su ventilador, que puede ser un SKU propio.
+  - La carcasa queda fija: no hay receptores, rieles ni trabas de 430 mm.
+  - El cambio se hace con una mano, no con dos.
+- **Lo que se pierde:**
+  - El antirretorno por pares, que se puede recuperar con dos ventiladores por portaventilador.
+  - Hay 5 trabas (4 con el de 80 mm) en vez de 2.
+
+# Concepto B (anterior): quick release del módulo completo
 
 El concepto B está adaptado a tres ventiladores comerciales. Hay un STEP por ventilador, con su tamaño y su referencia en el nombre:
 

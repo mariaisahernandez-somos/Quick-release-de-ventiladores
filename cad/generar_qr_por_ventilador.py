@@ -1,0 +1,752 @@
+"""
+F58-HS - Quick release por ventilador (concepto C)
+==================================================
+
+Cambios frente al concepto B (revisión del 14-dic-2026):
+  1. El quick release es de cada ventilador, no del módulo completo. Ya no
+     hay receptores laterales, rieles, trabas de los extremos ni blind-mate
+     del módulo: la carcasa queda fija, atornillada al disipador.
+  2. Cada ventilador va en un portaventilador, una pieza adicional. El
+     ventilador comercial no se modifica: se sujeta con 4 tornillos por sus
+     propios agujeros.
+  3. La entrada a las aletas mide 85 mm de alto (alto de las aletas del
+     informe térmico). Los ventiladores de 60 y 80 mm caben en ese alto, así
+     que el pleno ya no reduce: abre un poco (60 mm) o va casi recto (80 mm).
+
+Un solo ventilador por posición, sin antirretorno (como las versiones
+"sin_antirretorno" del concepto B).
+
+Piezas:
+  Carcasa (fija): alojamientos, mampara, pleno unificado hasta la boca de
+    406 x 85 mm entre los rieles del disipador, canal de la tarjeta y
+    columnas para 4 tornillos M4 a las puntas de los rieles.
+  Portaventilador (uno por ventilador): camisa alrededor del ventilador,
+    frente con rejilla de dedos, manija, traba en voladizo con pulsador y
+    quilla con el conector blind-mate del ventilador.
+  Tarjeta de ventiladores (fija): un conector por alojamiento y el conector
+    del cable al controlador.
+  Empaque de cada ventilador en la mampara y empaque de salida.
+
+Sistema de coordenadas (mm), el mismo de los conceptos anteriores:
+  X = a lo largo del lado de los SFP (0 ... 430)
+  Y = dirección del aire (+Y entra a las aletas). Boca de las aletas en Y = 0.
+  Z = perpendicular a la base del disipador. Raíz de las aletas en Z = 0.
+
+Uso:
+  python3 generar_qr_por_ventilador.py 9WPA0612P4G001   # 5 de 60x60x25
+  python3 generar_qr_por_ventilador.py PFC0612DE-F00    # 5 de 60x60x38
+  python3 generar_qr_por_ventilador.py QFR0812UHEVN9    # 4 de 80x80x38
+  Sin argumentos genera el 9WPA0612P4G001. QR_STEP_DIR cambia la carpeta de
+  salida (por defecto, cad/step).
+"""
+
+import os
+import sys
+
+import cadquery as cq
+
+# --------------------------------------------------------------------------
+# Parámetros
+# --------------------------------------------------------------------------
+CATALOGO = {
+    "9WPA0612P4G001": dict(F=60, FD=25.0, N=5, desc="Sanyo Denki San Ace 60W, IP68"),
+    "PFC0612DE-F00": dict(F=60, FD=38.0, N=5, desc="Delta PFC"),
+    "QFR0812UHEVN9": dict(F=80, FD=38.0, N=4, desc="Delta QFR"),
+}
+ARGS = sys.argv[1:]
+REF = ARGS[0] if ARGS else "9WPA0612P4G001"
+if REF not in CATALOGO or len(ARGS) > 1:
+    sys.exit(f"Uso: generar_qr_por_ventilador.py [{' | '.join(CATALOGO)}]")
+F = float(CATALOGO[REF]["F"])        # lado del ventilador
+FD = CATALOGO[REF]["FD"]             # fondo del ventilador
+N = CATALOGO[REF]["N"]               # ventiladores
+HOLE = {60: 50.0, 80: 71.5}[int(F)]  # distancia entre agujeros del ventilador
+FAN_HOLE_D = 4.3                     # agujeros del ventilador (verificar en el plano)
+
+# Disipador de referencia: el del informe térmico (aletas de 85 x 1.5 mm a
+# 18.5 mm de paso, base de 11 mm, rieles de borde de 12 mm, shroud sobre las
+# puntas), con el ancho de 430 mm del brief.
+W = 430.0                # ancho del disipador
+H_T = 85.0               # alto de las aletas = alto libre de la entrada
+BASE_T = 11.0            # base del disipador
+LID_T = 2.0              # shroud (lámina sobre las puntas de las aletas)
+RAIL_W = 12.0            # rieles de borde (reciben los tornillos de la carcasa)
+FIN_T, FIN_PITCH = 1.5, 18.5
+L_HS = 200.0             # largo dibujado del disipador (solo referencia)
+X_IN = (RAIL_W, W - RAIL_W)          # boca de las aletas entre los rieles
+ZC = H_T / 2                         # eje de los ventiladores
+P = (X_IN[1] - X_IN[0]) / N          # paso entre ventiladores
+XC = [X_IN[0] + P * (i + 0.5) for i in range(N)]
+
+# Portaventilador
+CC = 0.3                 # holgura ventilador / camisa
+CW = 2.0                 # pared de la camisa
+S = F / 2 + CC + CW      # semilado exterior de la camisa
+BC = 0.5                 # holgura camisa / alojamiento
+B = S + BC               # semilado del alojamiento
+T_BZ = 3.0               # espesor del frente
+BZ = B + 3.0             # semiancho del frente (tapa 3 mm de la cara de la carcasa)
+LEAD_IN = 1.5            # chaflán de entrada de cada alojamiento
+WALL = 2.5               # pared de la carcasa donde está aligerada
+
+# Quilla: va bajo la camisa, a la derecha. Lleva el conector del
+# portaventilador atrás y el cable del ventilador. Solo cabe en su ranura en
+# una posición: el portaventilador no entra al revés.
+KH, KW, KT = 11.0, 19.0, 1.5         # alto, ancho y pared de la quilla
+KZ0, KZ1 = ZC - S - KH, ZC - S       # piso y techo de la quilla
+RC_W, RC_H, RC_L = 10.0, 10.0, 14.0  # conector del portaventilador (receptáculo flotante)
+RC_FLOAT = 0.8                       # holgura para que flote
+HD_L = 11.0                          # conector de la tarjeta (acodado)
+PCB_T = 1.6
+LEAD_D = 2.2                         # cable del ventilador (4 hilos)
+
+
+def keel_x(xc):
+    x1 = xc + F / 2 - 2.0
+    return x1 - KW, x1
+
+
+# Traba: brazo en voladizo sobre la camisa, anclado atrás. El diente entra en
+# una ventana de la carcasa, detrás del labio de la cara frontal. Se libera
+# apretando el pulsador contra la manija.
+ARM_W, ARM_T = 8.0, 1.6
+ARM_GAP = 3.2            # luz bajo el brazo para que baje
+Z_ARM0 = ZC + S + ARM_GAP
+Z_ARM1 = Z_ARM0 + ARM_T
+Z_SLOT = Z_ARM1 + 0.3    # techo de la ranura del brazo
+SLOT_W = 6.0             # semiancho de la ranura del brazo
+TOOTH_H = 1.6            # el diente sube 1.3 mm sobre el techo de la ranura
+LIP = 2.5                # labio de la carcasa que retiene el diente
+
+# Posiciones en Y, desde la salida hacia el frente
+Y_OUT = -1.0             # cara de salida de la carcasa (empaque hasta Y = 0)
+Y_P2 = -4.0              # fin del difusor
+L_DIF = 20.0             # difusor: de la salida de los ventiladores a 85 mm
+Y_P1 = Y_P2 - L_DIF
+L_STR = 13.0             # tramo recto del pleno, sobre el canal de la tarjeta
+Y_BH1 = Y_P1 - L_STR     # cara trasera de la mampara
+T_BH = 2.5
+Y_BH0 = Y_BH1 - T_BH     # cara delantera de la mampara
+GK_T = 2.0               # empaque del ventilador, comprimido (3 mm libre)
+Y_F1 = Y_BH0 - GK_T      # cara de salida del ventilador
+Y_F0 = Y_F1 - FD         # cara de entrada del ventilador
+Y_HF = Y_F0              # cara frontal de la carcasa = tope del frente
+Y_CF = Y_F0              # cara trasera del frente del portaventilador
+Y_KR = Y_F1              # cara de acople del conector del portaventilador
+Y_T0 = Y_HF + LIP + 0.2  # cara de enganche del diente
+
+# Pleno: tramo recto a la altura de los ventiladores, luego difusor a 85 mm
+Z_PL0 = KZ1 + 2.0
+Z_PL1 = 2 * ZC - Z_PL0
+
+# Canal de la tarjeta: detrás de las quillas, bajo la mampara y el pleno.
+# Abierto por debajo para montar la tarjeta, que se atornilla a tetones.
+Y_CH0 = Y_KR + 0.3
+Y_CH1 = Y_CH0 + 14.5
+X_CH = (20.0, W - 18.0)
+Z_PCB1 = KZ0 + 0.5       # cara superior de la tarjeta
+Z_PCB0 = Z_PCB1 - PCB_T
+
+Z_BOT = min(KZ0 - 3.5, -5.0)
+
+
+def plenum_z(y):
+    """Piso y techo del pleno en la posición y (tramo recto, difusor, boca)."""
+    if y <= Y_P1:
+        return Z_PL0, Z_PL1
+    k = min(1.0, (y - Y_P1) / (Y_P2 - Y_P1))
+    return Z_PL0 * (1 - k), Z_PL1 + (H_T - Z_PL1) * k
+
+Z_TOP = max(Z_SLOT + 2.5, H_T + LID_T + 1.0)
+
+# Tornillos M4 x 20 de la carcasa a las puntas de los rieles
+Z_MT = (20.0, 68.0)
+MOUNT = [(x, z) for x in (RAIL_W / 2, W - RAIL_W / 2) for z in Z_MT]
+CB_D = 7.6               # acceso a la cabeza (cabeza cilíndrica M4, d = 7)
+Y_SEAT = Y_OUT - 10.0    # asiento de la cabeza
+
+# Tornillos PT 3 x 8 de la tarjeta, en tetones del canal
+Y_PTS = (Y_CH0 + Y_CH1) / 2
+X_PT = ([X_CH[0] + 26.0] + [(XC[i] + XC[i + 1]) / 2 for i in range(N - 1)]
+        + [X_CH[1] - 6.0])
+
+STEP_DIR = os.environ.get("QR_STEP_DIR") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "step")
+BASE = f"F58HS_QR_por_ventilador_{int(F)}mm_{REF}"
+MAIN_STEP = os.path.join(STEP_DIR, f"{BASE}.step")
+OUT = os.path.join(STEP_DIR, BASE)
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    x0, x1 = sorted((x0, x1))
+    return (cq.Workplane("XY")
+            .box(x1 - x0, y1 - y0, z1 - z0, centered=False)
+            .translate((x0, y0, z0)))
+
+
+def cyl_y(x, z, d, y0, y1):
+    return (cq.Workplane("XZ").center(x, z).circle(d / 2)
+            .extrude(-(y1 - y0)).translate((0, y0, 0)))
+
+
+def cyl_z(x, y, d, z0, z1):
+    return (cq.Workplane("XY").center(x, y).circle(d / 2)
+            .extrude(z1 - z0).translate((0, 0, z0)))
+
+
+def cyl_seg(p0, p1, d):
+    a, b = cq.Vector(*p0), cq.Vector(*p1)
+    v = b - a
+    return cq.Workplane("XY").add(
+        cq.Solid.makeCylinder(d / 2, v.Length, a, v.normalized()))
+
+
+def ball(p, d):
+    return cq.Workplane("XY").add(cq.Solid.makeSphere(
+        d / 2, cq.Vector(*p), angleDegrees1=-90, angleDegrees2=90))
+
+
+def loft_y(y0, r0, y1, r1):
+    def wire(y, x0, x1, z0, z1):
+        return (cq.Workplane("XZ", origin=(0, y, 0))
+                .center((x0 + x1) / 2, (z0 + z1) / 2)
+                .rect(x1 - x0, z1 - z0)).val()
+    return cq.Workplane("XY").add(
+        cq.Solid.makeLoft([wire(y0, *r0), wire(y1, *r1)], True))
+
+
+def union_all(parts):
+    out = parts[0]
+    for p in parts[1:]:
+        out = out.union(p)
+    return out
+
+
+# --------------------------------------------------------------------------
+# 1. Carcasa fija
+# --------------------------------------------------------------------------
+def bay_cut(xc):
+    """Alojamiento de un portaventilador: camisa, ranura del brazo de la
+    traba con su ventana y ranura de la quilla."""
+    kx0, kx1 = keel_x(xc)
+    b = box(xc - B, xc + B, Y_HF - 1, Y_BH0, ZC - B, ZC + B)
+    b = b.union(box(xc - SLOT_W, xc + SLOT_W, Y_HF - 1, Y_BH0, ZC + B - 0.1, Z_SLOT))
+    b = b.union(box(xc - ARM_W / 2 - 1, xc + ARM_W / 2 + 1, Y_HF + LIP, Y_HF + LIP + 8,
+                    Z_SLOT - 0.1, Z_TOP + 1))
+    b = b.union(box(kx0 - 0.3, kx1 + 0.3, Y_HF - 1, Y_CH0 + 0.1, KZ0 - 0.5, ZC - B + 0.1))
+    return b
+
+
+def make_housing():
+    h = box(0, W, Y_HF, Y_OUT, Z_BOT, Z_TOP)
+
+    # Pleno unificado: tramo recto, difusor y boca de 406 x 85 mm
+    h = h.cut(box(*X_IN, Y_BH1 - 0.01, Y_P1 + 0.01, Z_PL0, Z_PL1))
+    h = h.cut(loft_y(Y_P1, (*X_IN, Z_PL0, Z_PL1), Y_P2, (*X_IN, 0, H_T)))
+    h = h.cut(box(*X_IN, Y_P2 - 0.01, Y_OUT + 0.1, 0, H_T))
+
+    for i, xc in enumerate(XC):
+        h = h.cut(bay_cut(xc))
+        # Entradas achaflanadas del alojamiento y de la ranura de la quilla
+        h = h.cut(loft_y(Y_HF - 0.01, (xc - B - LEAD_IN, xc + B + LEAD_IN,
+                                       ZC - B - LEAD_IN, ZC + B + LEAD_IN),
+                         Y_HF + LEAD_IN, (xc - B, xc + B, ZC - B, ZC + B)))
+        kx0, kx1 = keel_x(xc)
+        h = h.cut(loft_y(Y_HF - 0.01, (kx0 - 1.3, kx1 + 1.3, KZ0 - 1.5, ZC - B),
+                         Y_HF + 1.0, (kx0 - 0.3, kx1 + 0.3, KZ0 - 0.5, ZC - B)))
+        # Salida redonda de cada ventilador en la mampara
+        h = h.cut(cyl_y(xc, ZC, F - 2.5, Y_BH0 - 0.1, Y_BH1 + 0.1))
+        # Número del alojamiento bajo el frente, a la izquierda de la quilla
+        num = (cq.Workplane("XZ", origin=(0, Y_HF, 0))
+               .text(str(i + 1), 6, -0.6, halign="center", valign="center",
+                     kind="bold")
+               .translate((xc - 12, 0, (Z_BOT + ZC - B - 3) / 2)))
+        h = h.cut(num)
+
+    # Vaciado entre alojamientos, abierto al frente
+    for i in range(N - 1):
+        h = h.cut(box(XC[i] + B + WALL, XC[i + 1] - B - WALL, Y_HF - 1, Y_CH0 - WALL,
+                      Z_BOT + WALL, Z_TOP - WALL))
+    h = h.cut(lightening())
+
+    # Canal de la tarjeta, abierto por debajo, con tetones para sus tornillos
+    h = h.cut(box(*X_CH, Y_CH0, Y_CH1, Z_BOT - 1, KZ1))
+    for x in X_PT:
+        boss = cyl_z(x, Y_PTS, 7.0, Z_PCB1, KZ1 + 0.5)
+        h = h.union(boss.cut(cyl_z(x, Y_PTS, 2.5, Z_PCB1 - 0.1, Z_PCB1 + 7.0)))
+    # Entrada del cable del controlador por el extremo izquierdo
+    h = h.cut(box(-1, X_CH[0] + 0.1, Y_CH0 + 1.5, Y_CH0 + 12.5,
+                  Z_PCB1 - 0.5, Z_PCB1 + 8.5))
+
+    # Columnas de los tornillos M4 a los rieles: acceso desde el frente
+    for x, z in MOUNT:
+        h = h.cut(cyl_y(x, z, CB_D, Y_HF - 1, Y_SEAT))
+        h = h.cut(cyl_y(x, z, 4.5, Y_SEAT - 0.1, Y_OUT + 1))
+    return h
+
+
+def lightening():
+    """Aligerado de la carcasa: bolsillos abiertos arriba y abajo que dejan
+    paredes de 2.5 mm alrededor de los alojamientos, las ranuras y el pleno.
+    Quedan macizos el marco del frente, la brida de salida (6 mm) y las
+    columnas de los tornillos."""
+    t = WALL
+    xa, xb = X_IN[0] + t, X_IN[1] - t
+    y_fl = Y_OUT - 6.0                    # brida de salida
+    # Arriba: sobre los alojamientos y la mampara, y sobre el pleno
+    top = box(t, W - t, Y_HF + t, Y_BH1, ZC + B + t, Z_TOP + 1)
+    top = top.cut(union_all([box(xc - SLOT_W - t, xc + SLOT_W + t, Y_HF - 1,
+                                 Y_BH0 + t, Z_BOT - 2, Z_TOP + 2) for xc in XC]))
+    top = top.union(box(xa, xb, Y_BH1 - 0.01, Y_P1 + 0.01, Z_PL1 + t, Z_TOP + 1))
+    top = top.union(loft_y(Y_P1, (xa, xb, Z_PL1 + t, Z_TOP + 1),
+                           y_fl, (xa, xb, plenum_z(y_fl)[1] + t, Z_TOP + 1)))
+    # Abajo: bajo los alojamientos (sin tocar las ranuras de las quillas)
+    bot = box(t, W - t, Y_HF + t, Y_CH0 - t, Z_BOT - 1, ZC - B - t)
+    bot = bot.cut(union_all([box(keel_x(xc)[0] - 0.3 - t, keel_x(xc)[1] + 0.3 + t,
+                                 Y_HF - 1, Y_CH0 + 1, Z_BOT - 2, Z_TOP) for xc in XC]))
+    # Abajo: bajo el difusor, detrás del canal de la tarjeta
+    ya = Y_CH1 + t
+    bot = bot.union(loft_y(ya, (xa, xb, Z_BOT - 1, plenum_z(ya)[0] - t),
+                           y_fl, (xa, xb, Z_BOT - 1, plenum_z(y_fl)[0] - t)))
+    # Extremos: alrededor de los tubos de acceso de los tornillos M4
+    zt0 = Z_MT[0] + CB_D / 2 + t          # entre los dos tubos
+    zt1 = Z_MT[1] - CB_D / 2 - t
+    zlo = Z_MT[0] - CB_D / 2 - t          # bajo el tubo de abajo
+    zhi = Z_MT[1] + CB_D / 2 + t          # sobre el tubo de arriba
+    ends = []
+    for left in (True, False):
+        def xs(a, b):
+            return (a, b) if left else (W - b, W - a)
+        xbay, xpl = XC[0] - B - t, X_IN[0] - t
+        ends += [box(*xs(t, xbay), Y_HF - 1, Y_BH1, zt0, zt1),
+                 box(*xs(t, xpl), Y_BH1 - 0.01, y_fl, zt0, zt1),
+                 box(*xs(t, xbay), Y_HF + t, Y_CH0 - t, Z_BOT - 1, zlo),
+                 box(*xs(t, xpl), Y_CH1 + t, y_fl, Z_BOT - 1, zlo),
+                 box(*xs(t, xbay), Y_HF + t, Y_BH1, zhi, Z_TOP + 1),
+                 box(*xs(t, xpl), Y_BH1 - 0.01, y_fl, zhi, Z_TOP + 1)]
+    return union_all([top, bot] + ends)
+
+
+def make_outlet_gasket():
+    """Espuma EPDM de 1 mm entre la carcasa y la boca de las aletas: puntas
+    de los rieles, borde de la base y borde del shroud."""
+    g = box(0, W, Y_OUT, 0, -4.0, H_T + LID_T)
+    g = g.cut(box(*X_IN, Y_OUT - 1, 1, 0, H_T))
+    for x, z in MOUNT:
+        g = g.cut(cyl_y(x, z, 4.5, Y_OUT - 1, 1))
+    return g
+
+
+def make_fan_gasket(xc):
+    """Empaque comercial del ventilador (silicona o EPDM, 3 mm libre), pegado
+    a la mampara: el ventilador lo comprime al entrar."""
+    s = F - 0.4
+    g = box(xc - s / 2, xc + s / 2, Y_BH0 - GK_T, Y_BH0, ZC - s / 2, ZC + s / 2)
+    return g.cut(cyl_y(xc, ZC, F - 2.5, Y_BH0 - GK_T - 1, Y_BH0 + 1))
+
+
+def make_mount_screws():
+    """Tornillos M4 x 20 de cabeza cilíndrica, de la carcasa a los rieles."""
+    return [cyl_y(x, z, 7.0, Y_SEAT - 4.0, Y_SEAT).union(
+            cyl_y(x, z, 4.0, Y_SEAT, Y_SEAT + 20.0)) for x, z in MOUNT]
+
+
+# --------------------------------------------------------------------------
+# 2. Tarjeta de ventiladores (fija) y conectores
+# --------------------------------------------------------------------------
+def receptacle_x(xc):
+    kx0, _ = keel_x(xc)
+    x0 = kx0 + KT + RC_FLOAT
+    return x0, x0 + RC_W
+
+
+def make_board():
+    b = box(X_CH[0] + 0.5, X_CH[1] - 0.5, Y_CH0 + 0.2, Y_CH1 - 0.3, Z_PCB0, Z_PCB1)
+    for x in X_PT:
+        b = b.cut(cyl_z(x, Y_PTS, 3.4, Z_PCB0 - 1, Z_PCB1 + 1))
+    return b
+
+
+def make_header(xc):
+    """Conector acodado de la tarjeta, frente a la quilla de su alojamiento."""
+    return box(*receptacle_x(xc), Y_CH0 + 0.2, Y_CH0 + 0.2 + HD_L,
+               Z_PCB1, Z_PCB1 + RC_H)
+
+
+def make_ctrl_header():
+    """Conector del cable al controlador (acodado, se enchufa por la izquierda)."""
+    return box(X_CH[0] + 1.5, X_CH[0] + 17.5, Y_CH0 + 2.0, Y_CH0 + 12.0,
+               Z_PCB1, Z_PCB1 + 8.0)
+
+
+def make_board_screws():
+    """Tornillos autorroscantes PT 3 x 8 que sujetan la tarjeta a los tetones."""
+    return [cyl_z(x, Y_PTS, 5.5, Z_PCB0 - 2.0, Z_PCB0).union(
+            cyl_z(x, Y_PTS, 2.4, Z_PCB0, Z_PCB0 + 8.0)) for x in X_PT]
+
+
+def make_receptacle(xc):
+    """Conector del portaventilador: receptáculo flotante crimpado al cable
+    del ventilador (tipo Molex Mini-Fit BMI, 4 vías)."""
+    return box(*receptacle_x(xc), Y_KR - RC_L, Y_KR, KZ0 + 0.5, KZ0 + 0.5 + RC_H)
+
+
+# --------------------------------------------------------------------------
+# 3. Portaventilador
+# --------------------------------------------------------------------------
+def tooth(xc, dz=0.0):
+    prof = [(Y_T0, Z_ARM1 - 0.01), (Y_T0, Z_ARM1 + TOOTH_H),
+            (Y_T0 + 1.5, Z_ARM1 + TOOTH_H), (Y_T0 + 6.0, Z_ARM1 - 0.01)]
+    return (cq.Workplane("YZ").polyline(prof).close().extrude(ARM_W)
+            .translate((xc - ARM_W / 2, 0, dz)))
+
+
+Y_PAD1 = Y_CF - T_BZ - 1.0       # pulsador, al frente del frente
+Y_PAD0 = Y_PAD1 - 12.0
+Y_HDL0 = Y_CF - T_BZ - 15.0      # manija
+Z_HDL = (ZC + S - 7.0, ZC + S - 1.0)
+X_PO = HOLE / 2 - 3.5 - 2.5      # borde de los postes de la manija (libra los tornillos)
+
+
+def make_carrier(xc):
+    # Camisa alrededor del ventilador, del frente hasta la cara de salida
+    c = box(xc - S, xc + S, Y_CF, Y_F1, ZC - S, ZC + S)
+    c = c.cut(box(xc - F / 2 - CC, xc + F / 2 + CC, Y_CF - 1, Y_F1 + 1,
+                  ZC - F / 2 - CC, ZC + F / 2 + CC))
+
+    # Frente: rejilla de dedos, agujeros de los tornillos y paso del brazo
+    bz = box(xc - BZ, xc + BZ, Y_CF - T_BZ, Y_CF, ZC - B - 3, ZC + B + 3)
+    bz = bz.cut(box(xc - SLOT_W, xc + SLOT_W, Y_CF - T_BZ - 1, Y_CF + 1,
+                    ZC + S, ZC + B + 4))
+    gd = F - 2
+    bz = bz.cut(cyl_y(xc, ZC, gd, Y_CF - T_BZ - 1, Y_CF + 1))
+    bars = []
+    kg = int(gd / 2 / 7.6) + 1
+    for k in range(-kg, kg + 1):
+        bars += [box(xc - gd / 2, xc + gd / 2, Y_CF - T_BZ, Y_CF,
+                     ZC + k * 7.6 - 0.8, ZC + k * 7.6 + 0.8),
+                 box(xc + k * 7.6 - 0.8, xc + k * 7.6 + 0.8, Y_CF - T_BZ, Y_CF,
+                     ZC - gd / 2, ZC + gd / 2)]
+    bz = bz.union(union_all(bars).intersect(
+        cyl_y(xc, ZC, gd + 0.4, Y_CF - T_BZ, Y_CF)))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            bz = bz.cut(cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 4.5,
+                              Y_CF - T_BZ - 1, Y_CF + 1))
+    c = c.union(bz)
+
+    # Quilla: canal en U abierto por debajo y por detrás
+    kx0, kx1 = keel_x(xc)
+    k = box(kx0, kx1, Y_CF, Y_KR, KZ0, KZ1 + 1.0)
+    k = k.cut(box(kx0 + KT, kx1 - KT, Y_CF + KT, Y_KR + 1, KZ0 - 1, KZ1))
+    c = c.union(k)
+    # Paso del cable del ventilador por el piso de la camisa
+    xl = kx1 - KT - 1.9
+    c = c.cut(box(xl - 1.5, xl + 1.5, Y_F1 - 4.5, Y_F1 - 1.5,
+                  KZ1 - 0.1, ZC - F / 2 - CC + 0.1))
+
+    # Traba: anclaje atrás, brazo, diente y pulsador estriado
+    c = c.union(box(xc - ARM_W / 2, xc + ARM_W / 2, Y_F1 - 4.0, Y_F1,
+                    ZC + S - 0.1, Z_ARM1))
+    c = c.union(box(xc - ARM_W / 2, xc + ARM_W / 2, Y_PAD0, Y_F1 - 4.0, Z_ARM0, Z_ARM1))
+    c = c.union(tooth(xc))
+    pad = box(xc - 8, xc + 8, Y_PAD0, Y_PAD1, Z_ARM0, Z_ARM0 + 3.2)
+    for kk in range(4):
+        y = Y_PAD0 + 1.5 + kk * 2.6
+        pad = pad.union(box(xc - 7.5, xc + 7.5, y, y + 1.2, Z_ARM0 + 3.1, Z_ARM0 + 4.0))
+    c = c.union(pad)
+
+    # Manija: barra al frente, bajo el pulsador; sus postes libran los tornillos
+    for sx in (-1, 1):
+        c = c.union(box(xc + sx * (X_PO - 5.0), xc + sx * X_PO, Y_HDL0, Y_CF - T_BZ,
+                        *Z_HDL))
+    c = c.union(box(xc - X_PO, xc + X_PO, Y_HDL0, Y_HDL0 + 4.0, *Z_HDL))
+    return c
+
+
+def make_fan(xc):
+    """Ventilador comercial de referencia (un rotor, soportes a la salida)."""
+    y0, y1 = Y_F0, Y_F1
+    f = box(xc - F / 2, xc + F / 2, y0, y1, ZC - F / 2, ZC + F / 2)
+    f = f.cut(cyl_y(xc, ZC, F - 2, y0 + 1.5, y1 - 1.5))
+    f = f.cut(cyl_y(xc, ZC, F - 4, y0 - 1, y1 + 1))
+    a, b2 = y0, y1 - 2
+    f = f.union(cyl_y(xc, ZC, F * 0.45, a + 1, b2 - 1))
+    yc = (a + b2) / 2
+    for k in range(7):
+        bl = box(xc - 0.6, xc + 0.6, a + 3, b2 - 3, ZC + F * 0.2, ZC + F / 2 - 2.5)
+        bl = bl.rotate((xc, yc, 0), (xc, yc, 1), 30)
+        f = f.union(bl.rotate((xc, 0, ZC), (xc, 1, ZC), k * 360 / 7 + 10))
+    ys = y1 - 1
+    f = f.union(cyl_y(xc, ZC, F * 0.45, ys - 1, ys + 1))
+    for k in range(4):
+        st = box(xc - 0.8, xc + 0.8, ys - 1, ys + 1, ZC, ZC + F / 2 - 0.5)
+        f = f.union(st.rotate((xc, 0, ZC), (xc, 1, ZC), 45 + k * 90))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            f = f.cut(cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, FAN_HOLE_D,
+                            y0 - 1, y1 + 1))
+    return f
+
+
+def make_fan_screws(xc):
+    """4 tornillos autorroscantes de ventilador por el frente, a los agujeros
+    del ventilador (comerciales)."""
+    y = Y_CF - T_BZ
+    return [cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 7.0, y - 2.5, y).union(
+            cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 4.0, y, y + 10.0))
+            for sz in (1, -1) for sx in (-1, 1)]
+
+
+def lead_points(xc):
+    """Cable del ventilador: sale por debajo del marco, junto a la esquina de
+    salida, baja a la quilla, corre hacia el frente y vuelve al conector."""
+    kx0, kx1 = keel_x(xc)
+    xl = kx1 - KT - 1.9
+    xr = sum(receptacle_x(xc)) / 2
+    zl, zr = KZ0 + 3.0, KZ0 + 0.5 + RC_H / 2
+    yr = Y_KR - RC_L - 3.0
+    return [(xl, Y_F1 - 3.0, ZC - F / 2), (xl, Y_F1 - 3.0, zl), (xl, yr, zl),
+            (xr, yr, zl), (xr, yr, zr), (xr, Y_KR - RC_L, zr)]
+
+
+def make_lead(xc):
+    pts = lead_points(xc)
+    segs = []
+    for k, (p0, p1) in enumerate(zip(pts, pts[1:])):
+        s = cyl_seg(p0, p1, LEAD_D)
+        if k < len(pts) - 2:
+            s = s.union(ball(p1, LEAD_D))
+        segs.append(s)
+    return union_all(segs)
+
+
+def lead_length(xc):
+    pts = lead_points(xc)
+    return sum(cq.Vector(*b).sub(cq.Vector(*a)).Length for a, b in zip(pts, pts[1:]))
+
+
+# --------------------------------------------------------------------------
+# 4. Referencia: disipador de 85 mm
+# --------------------------------------------------------------------------
+def make_heatsink_ref():
+    hs = box(0, W, 0, L_HS, -BASE_T, 0)
+    hs = hs.union(box(0, RAIL_W, 0, L_HS, 0, H_T))
+    hs = hs.union(box(W - RAIL_W, W, 0, L_HS, 0, H_T))
+    inner = X_IN[1] - X_IN[0]
+    n = int(round((inner - (FIN_PITCH - FIN_T)) / FIN_PITCH))
+    gap = (inner - n * FIN_T) / (n + 1)
+    for i in range(n):
+        x = X_IN[0] + gap + i * (FIN_T + gap)
+        hs = hs.union(box(x, x + FIN_T, 0, L_HS, 0, H_T))
+    hs = hs.union(box(0, W, 0, L_HS, H_T, H_T + LID_T))
+    for x, z in MOUNT:                       # rosca M4 en la punta del riel
+        hs = hs.cut(cyl_y(x, z, 4.0, -1, 12))
+    return hs
+
+
+# --------------------------------------------------------------------------
+FAN_NAME = REF
+COL = dict(hs=cq.Color(0.75, 0.77, 0.8, 0.6), car=cq.Color(0.3, 0.3, 0.33),
+           por=cq.Color(0.16, 0.16, 0.18), gk=cq.Color(0.05, 0.05, 0.05),
+           fan=cq.Color(0.4, 0.4, 0.45), brd=cq.Color(0.1, 0.45, 0.2),
+           hdr=cq.Color(0.95, 0.95, 0.92), rc=cq.Color(1, 0.85, 0.3),
+           lead=cq.Color(0.85, 0.15, 0.1), sc=cq.Color(0.75, 0.75, 0.78))
+
+
+def carrier_assembly(i, xc, name=None):
+    """Portaventilador con su ventilador: el repuesto que se cambia en campo."""
+    t = i + 1
+    a = cq.Assembly(name=name or f"portaventilador_con_ventilador_{t}")
+    a.add(make_carrier(xc), name=f"portaventilador_{t}", color=COL["por"])
+    a.add(make_fan(xc), name=f"ventilador_{FAN_NAME}_{t}_ref", color=COL["fan"])
+    a.add(make_receptacle(xc), name=f"conector_portaventilador_{t}_ref", color=COL["rc"])
+    a.add(make_lead(xc), name=f"cable_ventilador_{t}_ref", color=COL["lead"])
+    for k, s in enumerate(make_fan_screws(xc)):
+        a.add(s, name=f"tornillo_ventilador_{4 * i + k + 1}", color=COL["sc"])
+    return a
+
+
+def arm_strain():
+    """Deformación del brazo de la traba (viga en voladizo, carga en el
+    pulsador): al liberar el diente y en el tope contra la manija."""
+    L = (Y_F1 - 4.0) - (Y_PAD0 + Y_PAD1) / 2            # anclaje a pulsador
+    xt = (Y_F1 - 4.0) - Y_T0                            # anclaje a diente
+    ratio = xt ** 2 * (3 * L - xt) / (2 * L ** 3)       # flecha diente / pulsador
+    need = TOOTH_H - (Z_SLOT - Z_ARM1) + 0.3            # bajar el diente para soltar
+    stop = Z_ARM0 - Z_HDL[1]                            # tope: el pulsador toca la manija
+    eps = lambda d: 3 * ARM_T * d / (2 * L ** 2) * 100  # % de deformación
+    ins = 3 * ARM_T * (need - 0.3) / (2 * xt ** 2) * 100  # al entrar (carga en el diente)
+    return dict(L=L, xt=xt, need_tip=need / ratio, stop=stop, release=stop * ratio,
+                need=need, eps_rel=eps(need / ratio), eps_stop=eps(stop), eps_ins=ins)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    housing = make_housing()
+    gasket = make_outlet_gasket()
+    hs = make_heatsink_ref()
+    board = make_board()
+    headers = [make_header(xc) for xc in XC]
+    ctrl = make_ctrl_header()
+    mscrews = make_mount_screws()
+    bscrews = make_board_screws()
+    board_asm = union_all([board, ctrl] + headers)
+    carriers = [make_carrier(xc) for xc in XC]
+    fans = [make_fan(xc) for xc in XC]
+    fgks = [make_fan_gasket(xc) for xc in XC]
+    recs = [make_receptacle(xc) for xc in XC]
+    leads = [make_lead(xc) for xc in XC]
+    fscrews = [make_fan_screws(xc) for xc in XC]
+
+    parts = {
+        "01_carcasa": housing,
+        "02_portaventilador": carriers[0],
+        "03_empaque_ventilador": fgks[0],
+        "04_empaque_salida": gasket,
+    }
+    for name, wp in parts.items():
+        cq.exporters.export(wp, os.path.join(OUT, f"{name}.step"))
+    cq.exporters.export(board_asm, os.path.join(OUT, "05_tarjeta_ventiladores_ref.step"))
+    carrier_assembly(0, XC[0], "portaventilador_con_ventilador").save(
+        os.path.join(OUT, "10_portaventilador_con_ventilador_repuesto.step"))
+
+    asm = cq.Assembly(name=BASE)
+    asm.add(hs, name="ref_disipador_85mm", color=COL["hs"])
+    asm.add(housing, name="carcasa", color=COL["car"])
+    asm.add(gasket, name="empaque_salida", color=COL["gk"])
+    asm.add(board, name="tarjeta_ventiladores_ref", color=COL["brd"])
+    asm.add(ctrl, name="conector_controlador_ref", color=COL["hdr"])
+    for k, s in enumerate(mscrews):
+        asm.add(s, name=f"tornillo_M4x20_{k + 1}", color=COL["sc"])
+    for k, s in enumerate(bscrews):
+        asm.add(s, name=f"tornillo_PT_3x8_{k + 1}", color=COL["sc"])
+    for i, xc in enumerate(XC):
+        asm.add(fgks[i], name=f"empaque_ventilador_{i + 1}", color=COL["gk"])
+        asm.add(headers[i], name=f"conector_tarjeta_{i + 1}_ref", color=COL["hdr"])
+        asm.add(carrier_assembly(i, xc))
+    asm.save(MAIN_STEP)
+
+    keep = set(parts) | {"05_tarjeta_ventiladores_ref",
+                         "10_portaventilador_con_ventilador_repuesto"}
+    for fn in sorted(os.listdir(OUT)):
+        if fn.endswith(".step") and fn[:-5] not in keep:
+            os.remove(os.path.join(OUT, fn))
+            print(f"  borrado (versión anterior): {fn}")
+
+    st = arm_strain()
+    print(f"Salida: {MAIN_STEP}")
+    print(f"  Piezas: {OUT}")
+    print(f"  Ventiladores: {N} x {REF} ({CATALOGO[REF]['desc']}, "
+          f"{int(F)}x{int(F)}x{FD:g} mm), uno por portaventilador, paso {P:.1f} mm")
+    print(f"  Carcasa: {W:.0f} x {Y_OUT - Y_HF:.1f} x {Z_TOP - Z_BOT:.1f} mm "
+          f"(Z {Z_BOT:.1f} ... {Z_TOP:.1f}); con manijas, fondo "
+          f"{Y_OUT - Y_HDL0:.1f} mm")
+    cb = carriers[0].val().BoundingBox()
+    print(f"  Portaventilador: {cb.xlen:.1f} x {cb.ylen:.1f} x {cb.zlen:.1f} mm "
+          f"(ancho x fondo x alto, con manija y pulsador)")
+    print(f"  Traba: brazo {st['L']:.1f} mm al pulsador, diente a {st['xt']:.1f} mm; "
+          f"soltar = pulsador {st['need_tip']:.2f} mm ({st['eps_rel']:.2f} %), "
+          f"tope {st['stop']:.1f} mm ({st['eps_stop']:.2f} %, diente baja "
+          f"{st['release']:.2f} de {st['need']:.2f} mm); al entrar {st['eps_ins']:.2f} %")
+    print(f"  Cable del ventilador dentro del portaventilador: {lead_length(XC[0]):.0f} mm")
+    for name, wp in parts.items():
+        v = wp.val()
+        bb = v.BoundingBox()
+        ns = wp.solids().size()
+        if ns != 1:
+            print(f"  AVISO {name}: {ns} solidos separados (deberia ser 1)")
+        print(f"  {name:24s} valido={v.isValid()} vol={v.Volume()/1000:7.1f} cm3 "
+              f"bbox={bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
+
+    # ---------------------------------------------------------------- revisión
+    all_fscrews = union_all([s for ss in fscrews for s in ss])
+    checks = [("carcasa/disipador", housing, hs),
+              ("carcasa/empaque_salida", housing, gasket),
+              ("empaque_salida/disipador", gasket, hs),
+              ("tarjeta+conectores/carcasa", board_asm, housing)]
+    for k, sc in enumerate(mscrews):
+        x, z = MOUNT[k]
+        checks += [(f"tornillo_M4_{k+1}/carcasa", sc, housing),
+                   (f"tornillo_M4_{k+1}/disipador", sc, hs),
+                   (f"tornillo_M4_{k+1}/empaque", sc, gasket)]
+        ring = cyl_y(x, z, 6.0, 0.5, Y_SEAT + 19.5).cut(cyl_y(x, z, 4.2, 0, 30))
+        mat = ring.intersect(hs).val().Volume() / ring.val().Volume()
+        if mat < 0.97:
+            print(f"  AVISO tornillo_M4_{k+1}: solo {mat:.0%} de material en el riel")
+    for k, sc in enumerate(bscrews):
+        checks += [(f"tornillo_PT_{k+1}/carcasa", sc, housing),
+                   (f"tornillo_PT_{k+1}/tarjeta+conectores", sc, board_asm)]
+        x = X_PT[k]
+        ring = cyl_z(x, Y_PTS, 5.0, Z_PCB1 + 0.5, Z_PCB0 + 8.0).cut(
+            cyl_z(x, Y_PTS, 2.6, Z_PCB0 - 1, Z_PCB0 + 9))
+        mat = ring.intersect(housing).val().Volume() / ring.val().Volume()
+        if mat < 0.97:
+            print(f"  AVISO tornillo_PT_{k+1}: solo {mat:.0%} de material en el tetón")
+    # La tarjeta entra por debajo sin tocar la carcasa
+    env = union_all([box(X_CH[0] + 0.5, X_CH[1] - 0.5, Y_CH0 + 0.2, Y_CH1 - 0.3,
+                         Z_BOT - 40, Z_PCB1),
+                     box(X_CH[0] + 1.5, X_CH[0] + 17.5, Y_CH0 + 2.0, Y_CH0 + 12.0,
+                         Z_BOT - 40, Z_PCB1 + 8.0)]
+                    + [box(*receptacle_x(xc), Y_CH0 + 0.2, Y_CH0 + 0.2 + HD_L,
+                           Z_BOT - 40, Z_PCB1 + RC_H) for xc in XC])
+    checks.append(("montaje_tarjeta_por_debajo", env, housing))
+
+    for i, xc in enumerate(XC):
+        t = i + 1
+        car, fan, gk, rc, ld = carriers[i], fans[i], fgks[i], recs[i], leads[i]
+        fs = union_all(fscrews[i])
+        kx0, kx1 = keel_x(xc)
+        checks += [(f"carcasa/portaventilador_{t}", housing, car),
+                   (f"carcasa/ventilador_{t}", housing, fan),
+                   (f"carcasa/conector_portaventilador_{t}", housing, rc),
+                   (f"carcasa/tornillos_ventilador_{t}", housing, fs),
+                   (f"empaque_{t}/carcasa", gk, housing),
+                   (f"empaque_{t}/ventilador_{t}", gk, fan),
+                   (f"empaque_{t}/portaventilador_{t}", gk, car),
+                   (f"portaventilador_{t}/ventilador_{t}", car, fan),
+                   (f"portaventilador_{t}/tornillos_ventilador", car, fs),
+                   (f"portaventilador_{t}/conector", car, rc),
+                   (f"portaventilador_{t}/tarjeta+conectores", car, board_asm),
+                   (f"ventilador_{t}/tornillos", fan, fs),
+                   (f"conector_{t}/tarjeta+conectores", rc, board_asm),
+                   (f"cable_{t}/portaventilador", ld, car),
+                   (f"cable_{t}/ventilador", ld, fan),
+                   (f"cable_{t}/conector", ld, rc),
+                   (f"cable_{t}/carcasa", ld, housing),
+                   (f"cable_{t}/tarjeta+conectores", ld, board_asm),
+                   (f"cable_{t}/tornillos_ventilador", ld, all_fscrews),
+                   (f"cable_{t}/paso_de_aire", ld,
+                    box(xc - F / 2, xc + F / 2, Y_F0, Y_F1, ZC - F / 2 + 0.05, ZC + F / 2))]
+        if i + 1 < N:
+            checks.append((f"portaventilador_{t}/portaventilador_{t+1}",
+                           car, carriers[i + 1]))
+        # Entra y sale por el frente: lo que va dentro del alojamiento, barrido
+        # hacia afuera, con el brazo bajado lo justo para pasar el labio
+        dz = -(TOOTH_H - (Z_SLOT - Z_ARM1) + 0.05)
+        sweep = union_all([
+            box(xc - S, xc + S, Y_CF - 150, Y_F1, ZC - S, ZC + S),
+            box(kx0, kx1, Y_CF - 150, Y_KR, KZ0, KZ1),
+            box(xc - ARM_W / 2, xc + ARM_W / 2, Y_CF - 150, Y_F1, ZC + S, Z_ARM1 + dz),
+            tooth(xc, dz).union(box(xc - ARM_W / 2, xc + ARM_W / 2, Y_T0 - 150, Y_T0 + 6,
+                                    Z_ARM1 + dz - 0.01, Z_ARM1 + TOOTH_H + dz))])
+        checks.append((f"montaje_portaventilador_{t}_por_el_frente", sweep, housing))
+        # El conector llega derecho a su par de la tarjeta
+        checks.append((f"acople_conector_{t}",
+                       box(*receptacle_x(xc), Y_KR - 150, Y_KR, KZ0 + 0.5,
+                           KZ0 + 0.5 + RC_H), housing))
+        # Retención: si el portaventilador sale 0.5 mm, el diente choca con el labio
+        hit = tooth(xc).translate((0, -0.5, 0)).intersect(housing).val().Volume()
+        if hit < 0.5:
+            print(f"  AVISO portaventilador_{t}: el diente no queda retenido ({hit:.2f} mm3)")
+    bad = 0
+    for nm, a, b in checks:
+        v = a.intersect(b).val().Volume()
+        if v > 0.01:
+            bad += 1
+            print(f"  INTERFERENCIA {nm}: {v:.3f} mm3")
+    print(f"  {len(checks)} pares revisados, {bad} con interferencia")
+
+
+if __name__ == "__main__":
+    main()

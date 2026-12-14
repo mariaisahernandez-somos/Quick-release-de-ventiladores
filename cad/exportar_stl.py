@@ -1,16 +1,18 @@
 """Exporta a STL las piezas de los STEP del quick release, en un ZIP por STEP.
 
 Uso:
-  python3 cad/exportar_stl.py cad/step/F58HS_QR_60mm_9WPA0612P4G001_sin_antirretorno.step [...]
+  python3 cad/exportar_stl.py cad/step/F58HS_QR_por_ventilador_60mm_9WPA0612P4G001.step [...]
 
 Por cada STEP escribe cad/stl/<nombre del STEP>_stl.zip. Cada pieza distinta
 va una sola vez, con su nombre y, entre paréntesis, la cantidad que lleva el
-ensamble, por ejemplo "02_empaque_ventilador (5).stl".
+ensamble, por ejemplo "03_empaque_ventilador (5).stl".
 
 - Las piezas que se repiten salen de la posición 1.
 - Todo queda en milímetros y en las coordenadas del ensamble: si se abren
   juntas, cada pieza queda en su lugar.
 - No incluye el disipador de referencia, que es parte del switch.
+- Sirve para el concepto C (STEP con "por_ventilador" en el nombre) y para
+  el concepto B; cada uno tiene su numeración de piezas.
 """
 import os
 import re
@@ -22,7 +24,7 @@ import cadquery as cq
 import numpy as np
 
 # Piezas que tienen número en la carpeta de piezas de cada STEP
-NUMERO = {
+NUMERO_B = {
     "tapa_frontal": "01a_tapa_frontal",
     "cuerpo": "01b_cuerpo",
     "empaque_ventilador": "02_empaque_ventilador",
@@ -31,7 +33,14 @@ NUMERO = {
     "receptor_derecho": "05_receptor_derecho",
     "tarjeta_ventiladores_ref": "06_tarjeta_ventiladores_ref",
 }
-EXCLUIR = {"ref_disipador_experimental"}
+NUMERO_C = {
+    "carcasa": "01_carcasa",
+    "portaventilador": "02_portaventilador",
+    "empaque_ventilador": "03_empaque_ventilador",
+    "empaque_salida": "04_empaque_salida",
+    "tarjeta_ventiladores_ref": "05_tarjeta_ventiladores_ref",
+}
+EXCLUIR = {"ref_disipador_experimental", "ref_disipador_85mm"}
 TOL, ANG = 0.02, 0.1        # desviación máxima de la malla: mm y radianes
 # Posición en el nombre de la instancia: _3, _3A o _3B, con _ref opcional
 INDICE = re.compile(r"_(\d+)([A-Z]?)(_ref)?$")
@@ -53,7 +62,7 @@ def medidas(forma):
     return tuple(sorted(round(v, 1) for v in (bb.xlen, bb.ylen, bb.zlen)))
 
 
-def agrupar(asm):
+def agrupar(asm, numero):
     """{nombre del archivo: (cantidad, forma de la primera)} de las piezas distintas."""
     grupos = {}
     for nombre, forma in hojas(asm):
@@ -73,7 +82,7 @@ def agrupar(asm):
         por_medida = {}
         for orden, letra, forma in sorted(inst, key=lambda t: t[0]):
             por_medida.setdefault(medidas(forma), []).append((letra, forma))
-        nombre = NUMERO.get(base, base)
+        nombre = numero.get(base, base)
         for grupo in por_medida.values():
             letras = sorted({letra for letra, _ in grupo})
             if len(por_medida) > 1:
@@ -115,7 +124,8 @@ def limpiar_y_revisar_stl(ruta):
 def exportar(step):
     nombre = os.path.splitext(os.path.basename(step))[0]
     carpeta = f"{nombre}_stl"
-    piezas = agrupar(cq.Assembly.importStep(step))
+    numero = NUMERO_C if "por_ventilador" in nombre else NUMERO_B
+    piezas = agrupar(cq.Assembly.importStep(step), numero)
     os.makedirs(SALIDA, exist_ok=True)
     zip_ruta = os.path.join(SALIDA, f"{carpeta}.zip")
     print(f"{nombre}: {len(piezas)} piezas distintas, "
