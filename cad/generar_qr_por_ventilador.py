@@ -16,9 +16,22 @@ Cambios frente al concepto B (revisión del 14-dic-2026):
 Un solo ventilador por posición, sin antirretorno (como las versiones
 "sin_antirretorno" del concepto B).
 
+Disipadores (segundo argumento):
+  ref85  El del informe térmico: 430 mm de ancho, rieles de borde de 12 mm,
+         base de 11 mm. Es el de los STEP F58HS_QR_por_ventilador_<vent>.step.
+  OE     Disipador superior V1 del Ensamblaje OE (15-dic-2026): 435 mm de
+         ancho, 37 aletas horizontales de 3 mm a 11 mm de paso y 85 mm de
+         alto, base de 10 mm, placas extremas de 10 mm y protector de 1.2 mm
+         sobre las puntas. El aire entra por la cara de abajo del disipador.
+         Bajo esa cara, del lado de la base, baja la lámina frontal: la
+         carcasa le deja luz (con 80 mm, el eje de los ventiladores se corre
+         7.5 mm hacia el poste). El STEP sale en las coordenadas del
+         Ensamblaje OE: se inserta con el origen coincidente y queda en su
+         lugar.
+
 Piezas:
-  Carcasa (fija): alojamientos, mampara, pleno unificado hasta la boca de
-    406 x 85 mm entre los rieles del disipador, canal de la tarjeta y
+  Carcasa (fija): alojamientos, mampara, pleno unificado hasta la boca entre
+    los rieles (o placas extremas) del disipador, canal de la tarjeta y
     columnas para 4 tornillos M4 a las puntas de los rieles.
   Portaventilador (uno por ventilador): camisa alrededor del ventilador,
     frente con rejilla de dedos, manija, traba en voladizo con pulsador y
@@ -27,23 +40,27 @@ Piezas:
     del cable al controlador.
   Empaque de cada ventilador en la mampara y empaque de salida.
 
-Sistema de coordenadas (mm), el mismo de los conceptos anteriores:
-  X = a lo largo del lado de los SFP (0 ... 430)
+Sistema de coordenadas del modelo (mm), el mismo de los conceptos anteriores:
+  X = a lo largo de la fila de ventiladores (0 ... ancho del disipador)
   Y = dirección del aire (+Y entra a las aletas). Boca de las aletas en Y = 0.
   Z = perpendicular a la base del disipador. Raíz de las aletas en Z = 0.
+  En el Ensamblaje OE: x = Y - 13.72 (x es la vertical, hacia arriba),
+  y = -42.45 - Z (hacia el poste) y z = 1214.7 - X.
 
 Uso:
-  python3 generar_qr_por_ventilador.py 9WPA0612P4G001   # 5 de 60x60x25
-  python3 generar_qr_por_ventilador.py PFC0612DE-F00    # 5 de 60x60x38
-  python3 generar_qr_por_ventilador.py QFR0812UHEVN9    # 4 de 80x80x38
-  Sin argumentos genera el 9WPA0612P4G001. QR_STEP_DIR cambia la carpeta de
-  salida (por defecto, cad/step).
+  python3 generar_qr_por_ventilador.py 9WPA0612P4G001      # 5 de 60x60x25
+  python3 generar_qr_por_ventilador.py PFC0612DE-F00       # 5 de 60x60x38
+  python3 generar_qr_por_ventilador.py QFR0812UHEVN9       # 4 de 80x80x38
+  python3 generar_qr_por_ventilador.py 9WPA0612P4G001 OE   # en el disipador V1
+  Sin argumentos genera el 9WPA0612P4G001 en el disipador ref85. QR_STEP_DIR
+  cambia la carpeta de salida (por defecto, cad/step).
 """
 
 import os
 import sys
 
 import cadquery as cq
+from OCP.gp import gp_Trsf
 
 # --------------------------------------------------------------------------
 # Parámetros
@@ -53,28 +70,48 @@ CATALOGO = {
     "PFC0612DE-F00": dict(F=60, FD=38.0, N=5, desc="Delta PFC"),
     "QFR0812UHEVN9": dict(F=80, FD=38.0, N=4, desc="Delta QFR"),
 }
+# Disipadores. Medidas en el sistema del modelo. LOC ubica el modelo en el
+# ensamble del usuario (origen de la boca en x, y de la raíz de las aletas,
+# z de la placa extrema donde empieza X). Z_WALL es una pared bajo la boca,
+# del lado de la base (la cara exterior de la lámina frontal); la carcasa le
+# deja CLR_WALL de luz. Z_POLE es el plano del poste (cara trasera del
+# soporte de poste) e Y_BOTTOM el fondo de la caja.
+DISIPADORES = {
+    "ref85": dict(W=430.0, H_T=85.0, BASE_T=11.0, LID_T=2.0, RAIL_W=12.0,
+                  FIN_T=1.5, FIN_PITCH=18.5, L_HS=200.0, X_PAD=0.0, LOC=None,
+                  Z_WALL=None, nombre="disipador del informe térmico"),
+    "OE": dict(W=435.0, H_T=85.0, BASE_T=10.0, LID_T=1.2, RAIL_W=10.0,
+               FIN_T=3.0, FIN_PITCH=11.0, L_HS=290.0, X_PAD=1.0,
+               LOC=(-13.7191, -42.4515, 1214.7), Z_WALL=-8.8,
+               WALL_BOX=(-1.0, 436.0, -90.0, 0.0, -10.0, -8.8),
+               Z_POLE=106.2, Y_BOTTOM=-90.0,
+               nombre="Disipador superior V1 del Ensamblaje OE"),
+}
 ARGS = sys.argv[1:]
 REF = ARGS[0] if ARGS else "9WPA0612P4G001"
-if REF not in CATALOGO or len(ARGS) > 1:
-    sys.exit(f"Uso: generar_qr_por_ventilador.py [{' | '.join(CATALOGO)}]")
+DIS = ARGS[1] if len(ARGS) > 1 else "ref85"
+if REF not in CATALOGO or DIS not in DISIPADORES or len(ARGS) > 2:
+    sys.exit(f"Uso: generar_qr_por_ventilador.py [{' | '.join(CATALOGO)}] "
+             f"[{' | '.join(DISIPADORES)}]")
+DD = DISIPADORES[DIS]
 F = float(CATALOGO[REF]["F"])        # lado del ventilador
 FD = CATALOGO[REF]["FD"]             # fondo del ventilador
 N = CATALOGO[REF]["N"]               # ventiladores
 HOLE = {60: 50.0, 80: 71.5}[int(F)]  # distancia entre agujeros del ventilador
 FAN_HOLE_D = 4.3                     # agujeros del ventilador (verificar en el plano)
 
-# Disipador de referencia: el del informe térmico (aletas de 85 x 1.5 mm a
-# 18.5 mm de paso, base de 11 mm, rieles de borde de 12 mm, shroud sobre las
-# puntas), con el ancho de 430 mm del brief.
-W = 430.0                # ancho del disipador
-H_T = 85.0               # alto de las aletas = alto libre de la entrada
-BASE_T = 11.0            # base del disipador
-LID_T = 2.0              # shroud (lámina sobre las puntas de las aletas)
-RAIL_W = 12.0            # rieles de borde (reciben los tornillos de la carcasa)
-FIN_T, FIN_PITCH = 1.5, 18.5
-L_HS = 200.0             # largo dibujado del disipador (solo referencia)
+# Disipador: ref85 es el del informe térmico (aletas de 85 x 1.5 mm a 18.5 mm
+# de paso, base de 11 mm, rieles de borde de 12 mm, shroud sobre las puntas)
+# con el ancho de 430 mm del brief; OE es el disipador superior V1.
+W = DD["W"]              # ancho del disipador
+H_T = DD["H_T"]          # alto de las aletas = alto libre de la entrada
+BASE_T = DD["BASE_T"]    # base del disipador
+LID_T = DD["LID_T"]      # shroud o protector sobre las puntas de las aletas
+RAIL_W = DD["RAIL_W"]    # rieles o placas extremas (reciben los tornillos de la carcasa)
+FIN_T, FIN_PITCH = DD["FIN_T"], DD["FIN_PITCH"]
+L_HS = DD["L_HS"]        # largo dibujado del disipador (solo referencia)
+X_PAD = DD["X_PAD"]      # la carcasa sobresale esto a cada lado del disipador
 X_IN = (RAIL_W, W - RAIL_W)          # boca de las aletas entre los rieles
-ZC = H_T / 2                         # eje de los ventiladores
 P = (X_IN[1] - X_IN[0]) / N          # paso entre ventiladores
 XC = [X_IN[0] + P * (i + 0.5) for i in range(N)]
 
@@ -93,6 +130,14 @@ WALL = 2.5               # pared de la carcasa donde está aligerada
 # portaventilador atrás y el cable del ventilador. Solo cabe en su ranura en
 # una posición: el portaventilador no entra al revés.
 KH, KW, KT = 11.0, 19.0, 1.5         # alto, ancho y pared de la quilla
+K_FLOOR = 3.5            # carcasa bajo el piso de la quilla (cubre los tornillos de la tarjeta)
+
+# Eje de los ventiladores: al centro de la boca. Si hay una pared del lado de
+# la base (Z_WALL), se corre hacia las puntas lo justo para dejarle CLR_WALL.
+CLR_WALL = 2.0
+ZC = H_T / 2
+if DD["Z_WALL"] is not None:
+    ZC = max(ZC, DD["Z_WALL"] + CLR_WALL + K_FLOOR + KH + S)
 KZ0, KZ1 = ZC - S - KH, ZC - S       # piso y techo de la quilla
 RC_W, RC_H, RC_L = 10.0, 10.0, 14.0  # conector del portaventilador (receptáculo flotante)
 RC_FLOAT = 0.8                       # holgura para que flote
@@ -147,7 +192,7 @@ X_CH = (20.0, W - 18.0)
 Z_PCB1 = KZ0 + 0.5       # cara superior de la tarjeta
 Z_PCB0 = Z_PCB1 - PCB_T
 
-Z_BOT = min(KZ0 - 3.5, -5.0)
+Z_BOT = min(KZ0 - K_FLOOR, -5.0)
 
 
 def plenum_z(y):
@@ -172,7 +217,8 @@ X_PT = ([X_CH[0] + 26.0] + [(XC[i] + XC[i + 1]) / 2 for i in range(N - 1)]
 
 STEP_DIR = os.environ.get("QR_STEP_DIR") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "step")
-BASE = f"F58HS_QR_por_ventilador_{int(F)}mm_{REF}"
+TAG = "" if DIS == "ref85" else f"{DIS}_"
+BASE = f"F58HS_QR_por_ventilador_{TAG}{int(F)}mm_{REF}"
 MAIN_STEP = os.path.join(STEP_DIR, f"{BASE}.step")
 OUT = os.path.join(STEP_DIR, BASE)
 
@@ -238,9 +284,9 @@ def bay_cut(xc):
 
 
 def make_housing():
-    h = box(0, W, Y_HF, Y_OUT, Z_BOT, Z_TOP)
+    h = box(-X_PAD, W + X_PAD, Y_HF, Y_OUT, Z_BOT, Z_TOP)
 
-    # Pleno unificado: tramo recto, difusor y boca de 406 x 85 mm
+    # Pleno unificado: tramo recto, difusor y boca entre los rieles
     h = h.cut(box(*X_IN, Y_BH1 - 0.01, Y_P1 + 0.01, Z_PL0, Z_PL1))
     h = h.cut(loft_y(Y_P1, (*X_IN, Z_PL0, Z_PL1), Y_P2, (*X_IN, 0, H_T)))
     h = h.cut(box(*X_IN, Y_P2 - 0.01, Y_OUT + 0.1, 0, H_T))
@@ -275,7 +321,7 @@ def make_housing():
         boss = cyl_z(x, Y_PTS, 7.0, Z_PCB1, KZ1 + 0.5)
         h = h.union(boss.cut(cyl_z(x, Y_PTS, 2.5, Z_PCB1 - 0.1, Z_PCB1 + 7.0)))
     # Entrada del cable del controlador por el extremo izquierdo
-    h = h.cut(box(-1, X_CH[0] + 0.1, Y_CH0 + 1.5, Y_CH0 + 12.5,
+    h = h.cut(box(-X_PAD - 1, X_CH[0] + 0.1, Y_CH0 + 1.5, Y_CH0 + 12.5,
                   Z_PCB1 - 0.5, Z_PCB1 + 8.5))
 
     # Columnas de los tornillos M4 a los rieles: acceso desde el frente
@@ -292,16 +338,17 @@ def lightening():
     columnas de los tornillos."""
     t = WALL
     xa, xb = X_IN[0] + t, X_IN[1] - t
+    xo0, xo1 = -X_PAD + t, W + X_PAD - t  # paredes exteriores de los extremos
     y_fl = Y_OUT - 6.0                    # brida de salida
     # Arriba: sobre los alojamientos y la mampara, y sobre el pleno
-    top = box(t, W - t, Y_HF + t, Y_BH1, ZC + B + t, Z_TOP + 1)
+    top = box(xo0, xo1, Y_HF + t, Y_BH1, ZC + B + t, Z_TOP + 1)
     top = top.cut(union_all([box(xc - SLOT_W - t, xc + SLOT_W + t, Y_HF - 1,
                                  Y_BH0 + t, Z_BOT - 2, Z_TOP + 2) for xc in XC]))
     top = top.union(box(xa, xb, Y_BH1 - 0.01, Y_P1 + 0.01, Z_PL1 + t, Z_TOP + 1))
     top = top.union(loft_y(Y_P1, (xa, xb, Z_PL1 + t, Z_TOP + 1),
                            y_fl, (xa, xb, plenum_z(y_fl)[1] + t, Z_TOP + 1)))
     # Abajo: bajo los alojamientos (sin tocar las ranuras de las quillas)
-    bot = box(t, W - t, Y_HF + t, Y_CH0 - t, Z_BOT - 1, ZC - B - t)
+    bot = box(xo0, xo1, Y_HF + t, Y_CH0 - t, Z_BOT - 1, ZC - B - t)
     bot = bot.cut(union_all([box(keel_x(xc)[0] - 0.3 - t, keel_x(xc)[1] + 0.3 + t,
                                  Y_HF - 1, Y_CH0 + 1, Z_BOT - 2, Z_TOP) for xc in XC]))
     # Abajo: bajo el difusor, detrás del canal de la tarjeta
@@ -318,12 +365,12 @@ def lightening():
         def xs(a, b):
             return (a, b) if left else (W - b, W - a)
         xbay, xpl = XC[0] - B - t, X_IN[0] - t
-        ends += [box(*xs(t, xbay), Y_HF - 1, Y_BH1, zt0, zt1),
-                 box(*xs(t, xpl), Y_BH1 - 0.01, y_fl, zt0, zt1),
-                 box(*xs(t, xbay), Y_HF + t, Y_CH0 - t, Z_BOT - 1, zlo),
-                 box(*xs(t, xpl), Y_CH1 + t, y_fl, Z_BOT - 1, zlo),
-                 box(*xs(t, xbay), Y_HF + t, Y_BH1, zhi, Z_TOP + 1),
-                 box(*xs(t, xpl), Y_BH1 - 0.01, y_fl, zhi, Z_TOP + 1)]
+        ends += [box(*xs(xo0, xbay), Y_HF - 1, Y_BH1, zt0, zt1),
+                 box(*xs(xo0, xpl), Y_BH1 - 0.01, y_fl, zt0, zt1),
+                 box(*xs(xo0, xbay), Y_HF + t, Y_CH0 - t, Z_BOT - 1, zlo),
+                 box(*xs(xo0, xpl), Y_CH1 + t, y_fl, Z_BOT - 1, zlo),
+                 box(*xs(xo0, xbay), Y_HF + t, Y_BH1, zhi, Z_TOP + 1),
+                 box(*xs(xo0, xpl), Y_BH1 - 0.01, y_fl, zhi, Z_TOP + 1)]
     return union_all([top, bot] + ends)
 
 
@@ -527,9 +574,12 @@ def lead_length(xc):
 
 
 # --------------------------------------------------------------------------
-# 4. Referencia: disipador de 85 mm
+# 4. Referencias: disipador de 85 mm y, en el Ensamblaje OE, protector y
+#    pared de la lámina frontal (simplificados)
 # --------------------------------------------------------------------------
-def make_heatsink_ref():
+def make_heatsink_ref(lid=True):
+    """Disipador simplificado (sin radios en la raíz de las aletas). Con
+    lid=False, sin el shroud o protector, que va aparte."""
     hs = box(0, W, 0, L_HS, -BASE_T, 0)
     hs = hs.union(box(0, RAIL_W, 0, L_HS, 0, H_T))
     hs = hs.union(box(W - RAIL_W, W, 0, L_HS, 0, H_T))
@@ -539,10 +589,33 @@ def make_heatsink_ref():
     for i in range(n):
         x = X_IN[0] + gap + i * (FIN_T + gap)
         hs = hs.union(box(x, x + FIN_T, 0, L_HS, 0, H_T))
-    hs = hs.union(box(0, W, 0, L_HS, H_T, H_T + LID_T))
+    if lid:
+        hs = hs.union(make_lid_ref())
     for x, z in MOUNT:                       # rosca M4 en la punta del riel
         hs = hs.cut(cyl_y(x, z, 4.0, -1, 12))
     return hs
+
+
+def make_lid_ref():
+    """Shroud o protector sobre las puntas de las aletas (solo la tapa)."""
+    return box(0, W, 0, L_HS, H_T, H_T + LID_T)
+
+
+def make_wall_ref():
+    """Pared de la lámina frontal bajo la boca, del lado de la base."""
+    return box(*DD["WALL_BOX"]) if "WALL_BOX" in DD else None
+
+
+def location():
+    """Ubicación del modelo en el ensamble del usuario (X -> -z, Y -> x, Z -> -y)."""
+    if DD["LOC"] is None:
+        return cq.Location()
+    x0, y0, z0 = DD["LOC"]
+    t = gp_Trsf()
+    t.SetValues(0, 1, 0, x0,
+                0, 0, -1, y0,
+                -1, 0, 0, z0)
+    return cq.Location(t)
 
 
 # --------------------------------------------------------------------------
@@ -551,7 +624,9 @@ COL = dict(hs=cq.Color(0.75, 0.77, 0.8, 0.6), car=cq.Color(0.3, 0.3, 0.33),
            por=cq.Color(0.16, 0.16, 0.18), gk=cq.Color(0.05, 0.05, 0.05),
            fan=cq.Color(0.4, 0.4, 0.45), brd=cq.Color(0.1, 0.45, 0.2),
            hdr=cq.Color(0.95, 0.95, 0.92), rc=cq.Color(1, 0.85, 0.3),
-           lead=cq.Color(0.85, 0.15, 0.1), sc=cq.Color(0.75, 0.75, 0.78))
+           lead=cq.Color(0.85, 0.15, 0.1), sc=cq.Color(0.75, 0.75, 0.78),
+           lid=cq.Color(0.75, 0.25, 0.22, 0.6), wall=cq.Color(0.3, 0.5, 0.8, 0.6))
+HS_NAME = "ref_disipador_85mm" if DIS == "ref85" else "ref_disipador_superior_V1"
 
 
 def carrier_assembly(i, xc, name=None):
@@ -583,9 +658,15 @@ def arm_strain():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if DD["Z_WALL"] is not None and Z_BOT < DD["Z_WALL"] + CLR_WALL - 1e-6:
+        sys.exit(f"La carcasa (Z {Z_BOT:.1f}) no le deja {CLR_WALL} mm a la pared")
     housing = make_housing()
     gasket = make_outlet_gasket()
-    hs = make_heatsink_ref()
+    sep = DD["LOC"] is not None          # en el ensamble del usuario, el protector va aparte
+    hs = make_heatsink_ref(lid=not sep)
+    lid = make_lid_ref() if sep else None
+    wall = make_wall_ref()
+    hs_all = hs.union(lid) if sep else hs
     board = make_board()
     headers = [make_header(xc) for xc in XC]
     ctrl = make_ctrl_header()
@@ -611,8 +692,12 @@ def main():
     carrier_assembly(0, XC[0], "portaventilador_con_ventilador").save(
         os.path.join(OUT, "10_portaventilador_con_ventilador_repuesto.step"))
 
-    asm = cq.Assembly(name=BASE)
-    asm.add(hs, name="ref_disipador_85mm", color=COL["hs"])
+    asm = cq.Assembly(name=BASE, loc=location())
+    asm.add(hs, name=HS_NAME, color=COL["hs"])
+    if lid is not None:
+        asm.add(lid, name="ref_protector_disipador", color=COL["lid"])
+    if wall is not None:
+        asm.add(wall, name="ref_pared_lamina_frontal", color=COL["wall"])
     asm.add(housing, name="carcasa", color=COL["car"])
     asm.add(gasket, name="empaque_salida", color=COL["gk"])
     asm.add(board, name="tarjeta_ventiladores_ref", color=COL["brd"])
@@ -637,11 +722,22 @@ def main():
     st = arm_strain()
     print(f"Salida: {MAIN_STEP}")
     print(f"  Piezas: {OUT}")
+    print(f"  Disipador: {DD['nombre']} ({W:.0f} mm, boca de "
+          f"{X_IN[1] - X_IN[0]:.0f} x {H_T:.0f} mm)")
     print(f"  Ventiladores: {N} x {REF} ({CATALOGO[REF]['desc']}, "
           f"{int(F)}x{int(F)}x{FD:g} mm), uno por portaventilador, paso {P:.1f} mm")
-    print(f"  Carcasa: {W:.0f} x {Y_OUT - Y_HF:.1f} x {Z_TOP - Z_BOT:.1f} mm "
+    print(f"  Carcasa: {W + 2 * X_PAD:.0f} x {Y_OUT - Y_HF:.1f} x {Z_TOP - Z_BOT:.1f} mm "
           f"(Z {Z_BOT:.1f} ... {Z_TOP:.1f}); con manijas, fondo "
           f"{Y_OUT - Y_HDL0:.1f} mm")
+    if DD["LOC"] is not None:
+        print(f"  En el ensamble: eje de los ventiladores a {ZC:.1f} mm de la raíz "
+              f"de las aletas ({ZC - H_T / 2:+.1f} mm del centro de la boca)")
+        print(f"  Luz de la carcasa a la pared de la lámina frontal: "
+              f"{Z_BOT - DD['Z_WALL']:.1f} mm; al plano del poste: "
+              f"{DD['Z_POLE'] - Z_TOP:.1f} mm")
+        print(f"  Respecto al fondo de la caja: cara frontal de la carcasa "
+              f"{Y_HF - DD['Y_BOTTOM']:+.1f} mm, manijas {Y_HDL0 - DD['Y_BOTTOM']:+.1f} mm "
+              f"(negativo = por debajo)")
     cb = carriers[0].val().BoundingBox()
     print(f"  Portaventilador: {cb.xlen:.1f} x {cb.ylen:.1f} x {cb.zlen:.1f} mm "
           f"(ancho x fondo x alto, con manija y pulsador)")
@@ -661,14 +757,19 @@ def main():
 
     # ---------------------------------------------------------------- revisión
     all_fscrews = union_all([s for ss in fscrews for s in ss])
-    checks = [("carcasa/disipador", housing, hs),
+    checks = [("carcasa/disipador", housing, hs_all),
               ("carcasa/empaque_salida", housing, gasket),
-              ("empaque_salida/disipador", gasket, hs),
+              ("empaque_salida/disipador", gasket, hs_all),
               ("tarjeta+conectores/carcasa", board_asm, housing)]
+    if wall is not None:
+        checks += [("carcasa/pared", housing, wall),
+                   ("tarjeta+conectores/pared", board_asm, wall),
+                   ("tornillos_tarjeta/pared", union_all(bscrews), wall),
+                   ("empaque_salida/pared", gasket, wall)]
     for k, sc in enumerate(mscrews):
         x, z = MOUNT[k]
         checks += [(f"tornillo_M4_{k+1}/carcasa", sc, housing),
-                   (f"tornillo_M4_{k+1}/disipador", sc, hs),
+                   (f"tornillo_M4_{k+1}/disipador", sc, hs_all),
                    (f"tornillo_M4_{k+1}/empaque", sc, gasket)]
         ring = cyl_y(x, z, 6.0, 0.5, Y_SEAT + 19.5).cut(cyl_y(x, z, 4.2, 0, 30))
         mat = ring.intersect(hs).val().Volume() / ring.val().Volume()
@@ -731,6 +832,9 @@ def main():
             tooth(xc, dz).union(box(xc - ARM_W / 2, xc + ARM_W / 2, Y_T0 - 150, Y_T0 + 6,
                                     Z_ARM1 + dz - 0.01, Z_ARM1 + TOOTH_H + dz))])
         checks.append((f"montaje_portaventilador_{t}_por_el_frente", sweep, housing))
+        if wall is not None:
+            checks += [(f"portaventilador_{t}/pared", car, wall),
+                       (f"montaje_portaventilador_{t}/pared", sweep, wall)]
         # El conector llega derecho a su par de la tarjeta
         checks.append((f"acople_conector_{t}",
                        box(*receptacle_x(xc), Y_KR - 150, Y_KR, KZ0 + 0.5,

@@ -10,7 +10,10 @@ ensamble, por ejemplo "03_empaque_ventilador (5).stl".
 - Las piezas que se repiten salen de la posición 1.
 - Todo queda en milímetros y en las coordenadas del ensamble: si se abren
   juntas, cada pieza queda en su lugar.
-- No incluye el disipador de referencia, que es parte del switch.
+- No incluye las referencias del equipo (disipador, protector, pared de la
+  lámina frontal): son piezas del switch.
+- Los STEP en el disipador superior V1 ("_OE_") están en las coordenadas del
+  Ensamblaje OE, y sus STL también.
 - Sirve para el concepto C (STEP con "por_ventilador" en el nombre) y para
   el concepto B; cada uno tiene su numeración de piezas.
 """
@@ -40,7 +43,7 @@ NUMERO_C = {
     "empaque_salida": "04_empaque_salida",
     "tarjeta_ventiladores_ref": "05_tarjeta_ventiladores_ref",
 }
-EXCLUIR = {"ref_disipador_experimental", "ref_disipador_85mm"}
+EXCLUIR = {"ref_disipador_experimental", "ref_disipador_85mm"}  # y todo lo que empieza con "ref_"
 TOL, ANG = 0.02, 0.1        # desviación máxima de la malla: mm y radianes
 # Posición en el nombre de la instancia: _3, _3A o _3B, con _ref opcional
 INDICE = re.compile(r"_(\d+)([A-Z]?)(_ref)?$")
@@ -66,7 +69,7 @@ def agrupar(asm, numero):
     """{nombre del archivo: (cantidad, forma de la primera)} de las piezas distintas."""
     grupos = {}
     for nombre, forma in hojas(asm):
-        if nombre in EXCLUIR:
+        if nombre in EXCLUIR or nombre.startswith("ref_"):
             continue
         m = INDICE.search(nombre)
         if m:
