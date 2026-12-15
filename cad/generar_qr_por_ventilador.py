@@ -51,7 +51,9 @@ Piezas:
     empaques, se ubica en apoyos rígidos: un collar en la boca del
     alojamiento y una banda de centrado junto a la mampara (0.1 mm por
     lado), el anclaje del brazo en su ranura angosta, la quilla en su
-    ranura, el frente contra la carcasa y el diente en el labio.
+    ranura, el frente contra la carcasa y el diente en el labio. En el OE,
+    el ventilador va con 4 tornillos M4 x 10 de cabeza redonda y 4 tuercas
+    M4, que entran de lado por ranuras de la camisa (ver TORNILLO_VENT).
   Tarjeta de ventiladores (fija): un conector por alojamiento y el conector
     del cable al controlador.
   Empaque de cada ventilador en la mampara y empaque de salida (solo en
@@ -110,6 +112,7 @@ DISIPADORES = {
                WALL_BOX=(-1.0, 436.0, -90.0, 0.0, -10.0, -8.8),
                Z_POLE=106.2, Y_BOTTOM=-90.0, SOBRE_PROT=2.0,
                FIJACION="platinas", PL_ZC=23.0, EMPAQUES=False,
+               TORNILLO_VENT="M4x10",
                nombre="Disipador superior V1 del Ensamblaje OE"),
 }
 ARGS = sys.argv[1:]
@@ -125,6 +128,17 @@ FD = CATALOGO[REF]["FD"]             # fondo del ventilador
 N = CATALOGO[REF]["N"]               # ventiladores
 HOLE = {60: 50.0, 80: 71.5}[int(F)]  # distancia entre agujeros del ventilador
 FAN_HOLE_D = 4.3                     # agujeros del ventilador (verificar en el plano)
+# Tornillos del ventilador. TORNILLO_VENT="M4x10" (OE): tornillo M4 x 10 de
+# cabeza redonda (ISO 7045) por el frente del portaventilador y tuerca M4
+# (DIN 934) detrás de la pestaña frontal del ventilador, en la esquina abierta
+# del marco (Sanyo Denki desaconseja los autorroscantes). La tuerca entra de
+# lado por una ranura de la camisa, que la mantiene derecha. Sin
+# TORNILLO_VENT (ref85), el tornillo genérico de ventilador, sin tuerca.
+TV = DD.get("TORNILLO_VENT")
+FL_T = 3.5               # pestaña frontal del ventilador (supuesta: verificar en el plano)
+SC_DK, SC_K, SC_L = 8.0, 3.1, 10.0   # cabeza redonda M4: diámetro, alto; largo bajo la cabeza
+NUT_S, NUT_M = 7.0, 3.2              # tuerca M4 DIN 934: entrecaras y alto
+NUT_SLOT = 0.2                       # holgura de la ranura de la tuerca, por lado
 
 # Disipador: ref85 es el del informe térmico (aletas de 85 x 1.5 mm a 18.5 mm
 # de paso, base de 11 mm, rieles de borde de 12 mm, shroud sobre las puntas)
@@ -306,6 +320,23 @@ def cyl_x(y, z, d, x0, x1):
     x0, x1 = sorted((x0, x1))
     return (cq.Workplane("YZ").center(y, z).circle(d / 2)
             .extrude(x1 - x0).translate((x0, 0, 0)))
+
+
+def hex_y(x, z, s, y0, y1):
+    """Prisma hexagonal de entrecaras s y eje Y, con dos caras horizontales."""
+    slab = box(x - s, x + s, y0, y1, z - s / 2, z + s / 2)
+    h = slab
+    for a in (60, 120):
+        h = h.intersect(slab.rotate((x, 0, z), (x, 1, z), a))
+    return h
+
+
+def pan_head_y(x, z, dk, k, y):
+    """Cabeza redonda de eje Y que asienta en el plano y y sale hacia -Y."""
+    r = dk / 2
+    prof = [(0, 0), (r, 0), (r, -0.6 * k), (0.75 * r, -k), (0, -k)]
+    return (cq.Workplane("XY").polyline(prof).close()
+            .revolve(360, (0, 0, 0), (0, 1, 0)).translate((x, y, z)))
 
 
 def cone_x(y, z, d0, d1, x0, x1):
@@ -664,6 +695,16 @@ def make_carrier(xc):
             bz = bz.cut(cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 4.5,
                               Y_CF - T_BZ - 1, Y_CF + 1))
     c = c.union(bz)
+    if TV:
+        # Ranura de cada tuerca, en la pared lateral de la camisa: la tuerca
+        # entra de lado hasta la esquina abierta del ventilador, detrás de
+        # su pestaña frontal, y las caras de la ranura no la dejan girar
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                z = ZC + sz * HOLE / 2
+                c = c.cut(box(xc + sx * (F / 2 - 1), xc + sx * (S + 1),
+                              Y_CF + FL_T - NUT_SLOT, Y_CF + FL_T + NUT_M + NUT_SLOT,
+                              z - NUT_S / 2 - NUT_SLOT, z + NUT_S / 2 + NUT_SLOT))
 
     # Quilla: canal en U abierto por debajo y por detrás
     kx0, kx1 = keel_x(xc)
@@ -716,15 +757,36 @@ def make_fan(xc):
         for sz in (-1, 1):
             f = f.cut(cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, FAN_HOLE_D,
                             y0 - 1, y1 + 1))
+    if TV:
+        # Esquinas abiertas entre la pestaña frontal y la trasera, como en el
+        # marco con pestañas (supuesto: verificar en el plano)
+        f = f.cut(box(xc - F / 2 - 1, xc + F / 2 + 1, y0 + FL_T, y1 - FL_T,
+                      ZC - F / 2 - 1, ZC + F / 2 + 1)
+                  .cut(cyl_y(xc, ZC, F - 0.6, y0 + FL_T - 1, y1 - FL_T + 1)))
     return f
 
 
 def make_fan_screws(xc):
-    """4 tornillos autorroscantes de ventilador por el frente, a los agujeros
-    del ventilador (comerciales)."""
+    """4 tornillos de ventilador por el frente, a los agujeros del ventilador
+    (comerciales): M4 x 10 de cabeza redonda con TORNILLO_VENT, si no el
+    autorroscante genérico."""
     y = Y_CF - T_BZ
+    if TV:
+        return [pan_head_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, SC_DK, SC_K, y).union(
+                cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 4.0, y, y + SC_L))
+                for sz in (1, -1) for sx in (-1, 1)]
     return [cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 7.0, y - 2.5, y).union(
             cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 4.0, y, y + 10.0))
+            for sz in (1, -1) for sx in (-1, 1)]
+
+
+def make_fan_nuts(xc):
+    """4 tuercas M4 (DIN 934) detrás de la pestaña frontal del ventilador."""
+    if not TV:
+        return []
+    y = Y_CF + FL_T
+    return [hex_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, NUT_S, y, y + NUT_M).cut(
+            cyl_y(xc + sx * HOLE / 2, ZC + sz * HOLE / 2, 4.0, y - 1, y + NUT_M + 1))
             for sz in (1, -1) for sx in (-1, 1)]
 
 
@@ -825,8 +887,11 @@ def carrier_assembly(i, xc, name=None):
     a.add(make_fan(xc), name=f"ventilador_{FAN_NAME}_{t}_ref", color=COL["fan"])
     a.add(make_receptacle(xc), name=f"conector_portaventilador_{t}_ref", color=COL["rc"])
     a.add(make_lead(xc), name=f"cable_ventilador_{t}_ref", color=COL["lead"])
+    sn = "tornillo_ventilador_M4x10" if TV else "tornillo_ventilador"
     for k, s in enumerate(make_fan_screws(xc)):
-        a.add(s, name=f"tornillo_ventilador_{4 * i + k + 1}", color=COL["sc"])
+        a.add(s, name=f"{sn}_{4 * i + k + 1}", color=COL["sc"])
+    for k, s in enumerate(make_fan_nuts(xc)):
+        a.add(s, name=f"tuerca_M4_{4 * i + k + 1}", color=COL["sc"])
     return a
 
 
@@ -867,6 +932,7 @@ def main():
     recs = [make_receptacle(xc) for xc in XC]
     leads = [make_lead(xc) for xc in XC]
     fscrews = [make_fan_screws(xc) for xc in XC]
+    fnuts = [make_fan_nuts(xc) for xc in XC]
     plats = [make_platina(s, xf) for s, xf in PL_SIDES] if FIJ == "platinas" else []
     cscrews = make_csk_screws() if plats else []
     tscrews = make_thumb_screws() if plats else []
@@ -971,6 +1037,13 @@ def main():
               f"y {PL_HS_Y[1]:g}, rosca de {HS_TAP:g} mm) y 2 moleteados M4 x 8 a "
               f"insertos de la carcasa (Y {PL_MOD_Y[0]:g} y {PL_MOD_Y[1]:g}); ranuras: "
               f"el módulo baja {PL_DOWN:g} mm y sube {PL_UP:g} mm")
+    if TV:
+        print(f"  Tornillos del ventilador: 4 M4 x {SC_L:g} de cabeza redonda por "
+              f"ventilador, por el frente de {T_BZ:g} mm, con tuerca M4 DIN 934 detrás "
+              f"de la pestaña frontal del ventilador (supuesta de {FL_T:g} mm: verificar "
+              f"en el plano); la rosca sale "
+              f"{(Y_CF - T_BZ + SC_L) - (Y_CF + FL_T + NUT_M):.1f} mm de la tuerca. Con "
+              f"M4 x {SC_L:g}, la pestaña puede medir hasta {SC_L - T_BZ - NUT_M:.1f} mm")
     cb = carriers[0].val().BoundingBox()
     print(f"  Portaventilador: {cb.xlen:.1f} x {cb.ylen:.1f} x {cb.zlen:.1f} mm "
           f"(ancho x fondo x alto, con manija y pulsador)")
@@ -990,6 +1063,7 @@ def main():
 
     # ---------------------------------------------------------------- revisión
     all_fscrews = union_all([s for ss in fscrews for s in ss])
+    all_fnuts = union_all([s for ss in fnuts for s in ss]) if TV else None
     checks = [("carcasa/disipador", housing, hs_all),
               ("tarjeta+conectores/carcasa", board_asm, housing)]
     if gasket is not None:
@@ -1092,6 +1166,21 @@ def main():
                    (f"cable_{t}/tornillos_ventilador", ld, all_fscrews),
                    (f"cable_{t}/paso_de_aire", ld,
                     box(xc - F / 2, xc + F / 2, Y_F0, Y_F1, ZC - F / 2 + 0.05, ZC + F / 2))]
+        if TV:
+            nt = union_all(fnuts[i])
+            checks += [(f"carcasa/tuercas_{t}", housing, nt),
+                       (f"portaventilador_{t}/tuercas", car, nt),
+                       (f"ventilador_{t}/tuercas", fan, nt),
+                       (f"cable_{t}/tuercas", ld, all_fnuts)]
+            # Cada tuerca entra de lado, por su ranura, hasta su agujero
+            path = union_all([box(xc + sx * HOLE / 2, xc + sx * (S + 3),
+                                  Y_CF + FL_T, Y_CF + FL_T + NUT_M,
+                                  ZC + sz * HOLE / 2 - NUT_S / 2,
+                                  ZC + sz * HOLE / 2 + NUT_S / 2)
+                              for sz in (1, -1) for sx in (-1, 1)])
+            checks += [(f"entrada_tuercas_{t}/portaventilador", path, car),
+                       (f"entrada_tuercas_{t}/ventilador", path, fan),
+                       (f"entrada_tuercas_{t}/cable", path, ld)]
         if fgks:
             gk = fgks[i]
             checks += [(f"empaque_{t}/carcasa", gk, housing),

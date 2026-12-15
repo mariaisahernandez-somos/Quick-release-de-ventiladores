@@ -9,14 +9,15 @@ Este README tiene dos conceptos:
 
 ## Concepto C en el disipador superior V1 (Ensamblaje OE)
 
-**Revisión del 15 de diciembre de 2026.** El concepto C se adaptó al disipador superior V1 del Ensamblaje OE, en tres pasos:
+**Revisión del 15 de diciembre de 2026.** El concepto C se adaptó al disipador superior V1 del Ensamblaje OE, en cuatro pasos:
 
 1. Primero se adaptó el módulo al disipador V1.
 2. En la segunda revisión, el módulo pasó a sujetarse con platinas laterales y a tapar toda la cara de entrada del disipador.
 3. En la tercera, se quitaron los empaques: la carcasa asienta directo en el disipador y cada portaventilador se ubica en apoyos rígidos, para que nada quede suelto con la vibración (ver «Sin empaques: apoyos rígidos»).
+4. En la cuarta, cada ventilador pasó a sujetarse con tornillos M4 × 10 y tuercas, en vez de autorroscantes (ver «Tornillos del ventilador: M4 × 10 con tuerca»).
 
 - **Lo que no cambia:** la traba, el conector y la forma de cambiar un ventilador (ver «Cómo se cambia un ventilador» en la sección siguiente). El portaventilador es el mismo, con un collar de centrado al frente.
-- **Lo que cambia:** la carcasa, la tarjeta, la fijación y la ubicación. Además, ya no van los empaques.
+- **Lo que cambia:** la carcasa, la tarjeta, la fijación, la ubicación y los tornillos del ventilador. Además, ya no van los empaques.
 - **Disipador del reporte térmico:** la versión de la sección siguiente conserva sus empaques.
 - **Coordenadas:** los STEP salen en las coordenadas del Ensamblaje OE. Se insertan en el ensamble con el origen coincidente y quedan en su lugar.
 
@@ -27,6 +28,10 @@ Este README tiene dos conceptos:
 | Delta QFR0812UHEVN9, 80 × 80 × 38 mm | `step/F58HS_QR_por_ventilador_OE_80mm_QFR0812UHEVN9.step` | 4 | 103.75 mm | 438 × 78.3 × 108.2 mm |
 
 ![Concepto C en el disipador superior V1, visto desde abajo](img/30_OE_ensamble_60mm_9WPA0612P4G001.png)
+
+La infografía muestra las tres versiones en explosión, con todas las piezas propias y comerciales, su nombre y su cantidad por módulo:
+
+![Las 3 versiones en explosión, con todas las piezas](img/34_OE_infografia_3_versiones.png)
 
 ### El disipador superior V1
 
@@ -112,6 +117,24 @@ Ya no van el empaque de cada ventilador (`03_empaque_ventilador`) ni el empaque 
 | Tornillo moleteado M4 × 8, tipo DIN 464, inoxidable | 4 |
 | Inserto roscado M4 de latón para termofijar, de 5.6 mm de diámetro y 5.7 mm de largo | 4 |
 
+### Tornillos del ventilador: M4 × 10 con tuerca
+
+En el disipador V1, cada ventilador va al portaventilador con 4 tornillos M4 × 10 y 4 tuercas, en vez de los autorroscantes genéricos.
+
+- **Por qué:** Sanyo Denki desaconseja los autorroscantes en sus ventiladores, porque pueden deformar o partir el marco ([San Ace, tornillos autorroscantes](https://products.sanyodenki.com/info/sanace/en/technical_material/tapping.html)). Además, los agujeros del frente del portaventilador (4.5 mm) son de paso para M4.
+- **Tornillo:** M4 × 10 de cabeza redonda (ISO 7045), inoxidable A2. Entra por el frente del portaventilador, de 3 mm. No lleva arandela: con M4 × 10 no alcanza.
+- **Tuerca:** M4 DIN 934 (7 mm entre caras y 3.2 mm de alto), inoxidable A2. Va detrás de la pestaña frontal del ventilador, en la esquina abierta del marco.
+- **Ranura de la tuerca:** la camisa tiene una ranura en cada esquina, en su pared lateral. La tuerca entra de lado hasta su agujero, y las caras de la ranura no la dejan girar. Dentro del alojamiento, la carcasa tapa las ranuras.
+- **Armado (en el taller):**
+  1. Meter el ventilador en la camisa por detrás.
+  2. Meter las 4 tuercas por sus ranuras.
+  3. Atornillar por el frente, a no más de 0.78 N·m: es el máximo que da Sanyo Denki para tornillos M4.
+- **Supuesto, para verificar en el plano de cada ventilador:** la pestaña frontal mide 3.5 mm y detrás tiene la esquina abierta. El ventilador de referencia del STEP se dibujó así.
+  - Con M4 × 10, la tuerca entra completa si la pestaña mide hasta 3.8 mm. Con 3.5 mm, la rosca sale 0.3 mm de la tuerca.
+  - Si la pestaña mide más, hay que pasar a M4 × 12.
+  - Si la esquina es cerrada (el agujero atraviesa todo el ventilador), la tuerca no cabe y hay que cambiar la sujeción.
+- **Cantidades:** 20 tornillos y 20 tuercas con los de 60 mm, y 16 de cada uno con el de 80 mm.
+
 ### Ubicación en el Ensamblaje OE
 
 - **Ejes:** x es la vertical (hacia arriba), y va de la caja hacia el poste en negativo y z a lo ancho.
@@ -146,8 +169,9 @@ El módulo se revisó contra las piezas reales del Ensamblaje OE con `cad/revisa
 
 - **Solapes:** solo los 4 tornillos avellanados con el disipador (343 mm³), porque el disipador V1 todavía no tiene esas roscas (ver «Puntos abiertos»).
 - **Contactos:** la carcasa asienta en el disipador y en el borde del protector, y las platinas en las placas extremas. Son los apoyos de la fijación.
-- **Revisión interna:** el generador revisó 167 pares con cada ventilador de 60 mm y 143 con el de 80 mm, sin interferencias.
+- **Revisión interna:** el generador revisó 202 pares con cada ventilador de 60 mm y 171 con el de 80 mm, sin interferencias.
   - Incluye la pared de la lámina frontal, el barrido de cada portaventilador al sacarlo, la subida del módulo entre las platinas, los tornillos y los insertos.
+  - También revisa las tuercas de los ventiladores y la entrada de cada una por su ranura.
   - También revisa que quede material alrededor de las roscas de las placas extremas y de los insertos.
 
 | 9WPA0612P4G001 | PFC0612DE-F00 | QFR0812UHEVN9 |
@@ -176,7 +200,7 @@ El resultado tiene el diseño completo del equipo, así que **no se sube a este 
 | --- | --- | --- | --- | --- | --- |
 | 9WPA0612P4G001 | 5 | 83 mm | 438 × 65.3 × 96.5 mm | 83.3 mm | 409 / 27 cm³ |
 | PFC0612DE-F00 | 5 | 83 mm | 438 × 78.3 × 96.5 mm | 96.3 mm | 487 / 34 cm³ |
-| QFR0812UHEVN9 | 4 | 103.75 mm | 438 × 78.3 × 108.2 mm | 96.3 mm | 490 / 47 cm³ |
+| QFR0812UHEVN9 | 4 | 103.75 mm | 438 × 78.3 × 108.2 mm | 96.3 mm | 490 / 46 cm³ |
 
 Cada platina tiene 6 cm³ de aluminio, unos 16 g.
 
@@ -187,8 +211,9 @@ Cada platina tiene 6 cm³ de aluminio, unos 16 g.
 | `step/F58HS_QR_por_ventilador_OE_60mm_9WPA0612P4G001.step` | Carcasa, tarjeta, platinas con sus tornillos e insertos y 5 portaventiladores con sus ventiladores, más las referencias simplificadas del equipo |
 | `step/F58HS_QR_por_ventilador_OE_60mm_PFC0612DE-F00.step` | Lo mismo, con PFC0612DE-F00 |
 | `step/F58HS_QR_por_ventilador_OE_80mm_QFR0812UHEVN9.step` | Lo mismo, con 4 QFR0812UHEVN9 |
-| `stl/F58HS_QR_por_ventilador_OE_<ventilador>_stl.zip` | Las piezas en STL: 14 distintas, 68 en total con los de 60 mm y 58 con el de 80 mm. Están en las coordenadas del ensamble |
+| `stl/F58HS_QR_por_ventilador_OE_<ventilador>_stl.zip` | Las piezas en STL: 15 distintas, 88 en total con los de 60 mm y 74 con el de 80 mm. Están en las coordenadas del ensamble |
 | `insertar_en_ensamble.py` | Junta el STEP del módulo con el del ensamble (ver «Insertar el módulo en el Ensamblaje OE») |
+| `img/34_OE_infografia_3_versiones.png` | Las 3 versiones en explosión, con la lista de piezas |
 
 Cada STEP tiene una carpeta con el mismo nombre y sus piezas: `01_carcasa`, `02_portaventilador`, `05_tarjeta_ventiladores_ref`, `06_platina_lateral` y `10_portaventilador_con_ventilador_repuesto`. Sin empaques, ya no están `03_empaque_ventilador` ni `04_empaque_salida`.
 
@@ -233,6 +258,8 @@ Si cambia el disipador, sus medidas están en `DISIPADORES["OE"]`, al principio 
   - **Asiento de la carcasa:** una carcasa moldeada de 438 mm puede salir alabeada. Hay que pedir planitud en su cara de salida (por ejemplo, 0.2 mm). El borde del protector tiene que quedar al ras de la cara de entrada del disipador, o hasta 0.1 mm adentro, porque la carcasa también asienta en él.
   - **Moleteados que no se aflojen:** que tengan parche de nylon en la rosca. Conviene que los insertos tengan pestaña, o un limitador de compresión, para que la platina apriete contra metal y no contra plástico. El plástico cede con el calor y el apriete se pierde.
   - **Fondo del ventilador:** la luz de 0.8 mm a la mampara supone una tolerancia de ±0.5 mm. Hay que verificarla en el plano de cada ventilador.
+- **Tornillos del ventilador:** en el plano de cada ventilador, verificar el espesor de la pestaña frontal y que la esquina detrás de ella sea abierta (ver «Tornillos del ventilador: M4 × 10 con tuerca»).
+  - Con la vibración, la tuerca se puede aflojar. Si pasa, se puede usar una tuerca autoblocante DIN 985, que mide 5 mm de alto y pide M4 × 12.
 - **Moleteados sueltos:** no son cautivos, así que en el poste se pueden caer. Opciones para evaluar:
   - Tornillo cautivo con resorte, tipo PEM PF11M-M4. Pide un agujero redondo de 7.92 mm en la platina, en vez de la ranura, y un alivio en la carcasa.
   - Tornillo moleteado con cuello reducido, tipo Ganter GN 653.2-M4. Queda retenido en la platina, pero la punta sobresale detrás de ella.
@@ -318,6 +345,7 @@ En el poste, con una mano y sin herramientas:
 ### El ventilador no se modifica
 
 - **Sujeción:** va con 4 tornillos autorroscantes estándar de ventilador, desde el frente del portaventilador, por los agujeros del propio ventilador. No se perfora, recorta ni pega nada en el ventilador.
+  - En el disipador V1 van tornillos M4 × 10 con tuerca (ver «Tornillos del ventilador: M4 × 10 con tuerca»).
 - **Orientación:** el ventilador entra en la camisa por detrás.
   - Con el flujo hacia las aletas, su cable cae en el paso del piso de la camisa, que está junto a la cara de salida.
   - Volteado, el cable queda adelante, contra el frente, y no tiene por dónde salir, porque la holgura alrededor del marco es de 0.3 mm.
