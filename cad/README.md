@@ -3,23 +3,28 @@
 Este README tiene dos conceptos:
 
 - **Concepto C (vigente): quick release en cada ventilador.** Cada ventilador va en un portaventilador, una pieza adicional que se saca y se mete sola. La carcasa queda fija al disipador.
-  - Desde el 15 de diciembre está adaptado al disipador superior V1 del Ensamblaje OE (primera sección).
+  - Desde el 15 de diciembre está adaptado al disipador superior V1 del Ensamblaje OE, con el módulo sujeto por platinas laterales y sin empaques (primera sección).
   - La sección siguiente explica el concepto con el disipador del reporte térmico. El portaventilador, la traba y el conector son los mismos en las dos versiones.
 - **Concepto B (anterior): quick release del módulo completo.** Está más abajo, sin cambios.
 
 ## Concepto C en el disipador superior V1 (Ensamblaje OE)
 
-**Revisión del 15 de diciembre de 2026.** El concepto C se adaptó al disipador superior V1 del Ensamblaje OE.
+**Revisión del 15 de diciembre de 2026.** El concepto C se adaptó al disipador superior V1 del Ensamblaje OE, en tres pasos:
 
-- **Lo que no cambia:** el portaventilador, la traba, el conector y la forma de cambiar un ventilador (ver «Cómo se cambia un ventilador» en la sección siguiente).
-- **Lo que cambia:** la carcasa, la tarjeta, el empaque de salida y la ubicación.
+1. Primero se adaptó el módulo al disipador V1.
+2. En la segunda revisión, el módulo pasó a sujetarse con platinas laterales y a tapar toda la cara de entrada del disipador.
+3. En la tercera, se quitaron los empaques: la carcasa asienta directo en el disipador y cada portaventilador se ubica en apoyos rígidos, para que nada quede suelto con la vibración (ver «Sin empaques: apoyos rígidos»).
+
+- **Lo que no cambia:** la traba, el conector y la forma de cambiar un ventilador (ver «Cómo se cambia un ventilador» en la sección siguiente). El portaventilador es el mismo, con un collar de centrado al frente.
+- **Lo que cambia:** la carcasa, la tarjeta, la fijación y la ubicación. Además, ya no van los empaques.
+- **Disipador del reporte térmico:** la versión de la sección siguiente conserva sus empaques.
 - **Coordenadas:** los STEP salen en las coordenadas del Ensamblaje OE. Se insertan en el ensamble con el origen coincidente y quedan en su lugar.
 
 | Ventilador | STEP | Ventiladores | Paso | Carcasa: ancho × fondo × alto |
 | --- | --- | --- | --- | --- |
-| Sanyo Denki 9WPA0612P4G001, 60 × 60 × 25 mm | `step/F58HS_QR_por_ventilador_OE_60mm_9WPA0612P4G001.step` | 5 | 83 mm | 437 × 65.5 × 92.2 mm |
-| Delta PFC0612DE-F00, 60 × 60 × 38 mm | `step/F58HS_QR_por_ventilador_OE_60mm_PFC0612DE-F00.step` | 5 | 83 mm | 437 × 78.5 × 92.2 mm |
-| Delta QFR0812UHEVN9, 80 × 80 × 38 mm | `step/F58HS_QR_por_ventilador_OE_80mm_QFR0812UHEVN9.step` | 4 | 103.75 mm | 437 × 78.5 × 106.7 mm |
+| Sanyo Denki 9WPA0612P4G001, 60 × 60 × 25 mm, IP68 | `step/F58HS_QR_por_ventilador_OE_60mm_9WPA0612P4G001.step` | 5 | 83 mm | 438 × 65.3 × 96.5 mm |
+| Delta PFC0612DE-F00, 60 × 60 × 38 mm | `step/F58HS_QR_por_ventilador_OE_60mm_PFC0612DE-F00.step` | 5 | 83 mm | 438 × 78.3 × 96.5 mm |
+| Delta QFR0812UHEVN9, 80 × 80 × 38 mm | `step/F58HS_QR_por_ventilador_OE_80mm_QFR0812UHEVN9.step` | 4 | 103.75 mm | 438 × 78.3 × 108.2 mm |
 
 ![Concepto C en el disipador superior V1, visto desde abajo](img/30_OE_ensamble_60mm_9WPA0612P4G001.png)
 
@@ -39,23 +44,85 @@ Medidas tomadas del STEP del Ensamblaje OE:
 ### Qué cambió en el módulo
 
 - **Boca y paso:** el pleno unificado entrega el aire a la boca de 415 × 85 mm (antes 406 × 85 mm). El paso es de 83 mm con 5 ventiladores de 60 mm y de 103.75 mm con 4 de 80 mm.
-- **Carcasa de 437 mm:** queda 1 mm más ancha que el disipador a cada lado, a ras con la lámina frontal. Así deja 2.2 mm de pared alrededor de las cabezas de los tornillos M4.
-- **Tornillos M4:** van al centro de las placas extremas (a 5 mm del borde) y a 20 y 68 mm de la raíz de las aletas.
-- **Lámina frontal:** la carcasa le deja 3.8 mm de luz con los ventiladores de 60 mm.
-  - Con el de 80 mm, el eje de los ventiladores se corrió 7.5 mm hacia el poste para dejarle 2 mm.
+- **Cara de entrada tapada por completo:** la carcasa va de la lámina frontal (0.5 mm de luz) a 2 mm más allá del protector, del lado del poste. Asienta directo en la cara de entrada del disipador, sin empaque.
+  - Antes, la carcasa dejaba 3.8 mm a la lámina frontal y pasaba 1 mm del protector. Corrida contra la lámina, dejaba a la vista una franja del disipador del lado del poste.
+  - Ahora, desde abajo no se ve ninguna parte de la cara de entrada.
+- **Carcasa de 438 mm:** queda 1.5 mm más ancha que el disipador a cada lado y tapa las pestañas laterales del protector.
+- **Fijación:** dos platinas laterales, una en cada extremo, en vez de los 4 tornillos M4 por debajo (ver «Fijación con platinas laterales»).
+- **Ventiladores de 80 mm:** el eje sigue corrido 7.5 mm hacia el poste, para que los portaventiladores le dejen 5.5 mm a la lámina frontal.
   - El difusor lleva ese aire a la boca: abre 26° del lado de la base y cierra 15° del lado del protector. Con los de 60 mm abre 31° por lado, como antes.
-- **Portaventilador:** es la misma pieza del concepto C, con el mismo volumen: 26 cm³ con la 9WPA, 34 cm³ con la PFC y 46 cm³ con la QFR. Con el de 80 mm queda 7.5 mm más hacia el poste.
+- **Portaventilador:** es la misma pieza del concepto C, con un collar de centrado al frente (ver «Sin empaques: apoyos rígidos»).
 
 ![Corte por la bahía 2](img/31_OE_corte_60mm_9WPA0612P4G001.png)
+
+### Sin empaques: apoyos rígidos
+
+![Apoyos rígidos del portaventilador y de la carcasa](img/33_OE_apoyos_rigidos_60mm_9WPA0612P4G001.png)
+
+Ya no van el empaque de cada ventilador (`03_empaque_ventilador`) ni el empaque de salida (`04_empaque_salida`). En su lugar, cada pieza queda apoyada en puntos rígidos, sin nada blando que la deje moverse con la vibración. Los números son los de la imagen.
+
+- **Carcasa sobre el disipador (1):** la cara de salida de la carcasa asienta directo en la base, en las placas extremas y en el borde del protector.
+  - Se sube hasta que toca y se aprietan los 4 moleteados de las platinas (ver «Fijación con platinas laterales»).
+  - Desde 0.3 mm antes de la cara exterior del protector, hacia el poste, la cara tiene un alivio de 0.3 mm. Así la carcasa asienta en el borde del protector, pero no toca el soporte del poste, que no es una referencia del disipador.
+- **Diente en el labio (2):** con el frente contra la carcasa, el diente queda 0.2 mm detrás del labio. En el OE los ventiladores soplan hacia arriba, así que el peso del portaventilador y el empuje del ventilador lo apoyan en el labio.
+- **Collar en la boca (3):** los primeros 5 mm de la camisa, detrás del frente, tienen 0.1 mm de luz por lado con el alojamiento. En el resto de la camisa la luz sigue siendo de 0.5 mm.
+- **Banda junto a la mampara (4):** los últimos 4 mm del alojamiento se angostan a 0.1 mm por lado, con un chaflán de entrada de 0.4 mm.
+- **Anclaje del brazo:** en la banda, la ranura del brazo de la traba se angosta a 0.2 mm por lado alrededor del anclaje. Lo guía de lado y cierra el paso del aire por la ranura.
+- **Quilla y ventilador:** la quilla sigue en su ranura, con 0.3 mm por lado. El ventilador sigue atornillado al portaventilador con sus 4 tornillos.
+- **Luz a la mampara:** el ventilador y la camisa quedan a 0.8 mm de la mampara. Es más que la tolerancia de fondo del ventilador (±0.5 mm, hay que verificarla en el plano), así que nunca la tocan antes de trabar.
+- **Sello:** sin empaques, el aire queda contenido por contacto y por luces de 0.1 a 0.3 mm.
+  - Lo que se escapa es aire fresco que acaba de pasar por el ventilador, no aire caliente de las aletas.
+  - Por una estimación, es del orden de 1 a 2 % del caudal. Hay que medirlo en el prototipo.
+- **Medidas:** sin el empaque de salida, la carcasa sube 1 mm y queda pegada al disipador.
+  - Los ventiladores suben 1.2 mm, porque la luz de 0.8 mm a la mampara reemplaza al empaque de 2 mm.
+  - La carcasa queda 0.2 mm más corta.
+- **Si un portaventilador no traba,** en el OE baja por su peso. Así no puede quedar a medio meter sin que se note, pero hay que sostenerlo de la manija hasta oír el clic.
+
+### Fijación con platinas laterales
+
+![Platina lateral: armado y despiece](img/32_OE_platina_lateral_60mm_9WPA0612P4G001.png)
+
+- **Platinas:** dos platinas comerciales de aluminio de 1/8" × 3/4" (3.2 × 19.1 mm), de 106 mm de largo.
+  - Van verticales, una en la cara exterior de cada placa extrema del disipador.
+  - Están centradas a 23 mm de la raíz de las aletas, entre la base y la pestaña del protector, a 3.7 mm de ella.
+- **Platina al disipador:** 2 tornillos avellanados M4 × 10 (DIN 7991, inoxidable) por platina, a 12 y 32 mm sobre la cara de entrada.
+  - Entran en roscas M4 de la placa extrema, que hay que agregar al disipador (ver «Puntos abiertos»).
+  - Las cabezas quedan a ras de la platina.
+- **Módulo a la platina:** 2 tornillos moleteados M4 × 8 (tipo DIN 464, inoxidable) por lado, a 18 y 52 mm bajo la cara de entrada.
+  - Pasan por ranuras verticales de la platina y entran en insertos roscados M4 de latón, termofijados en los extremos de la carcasa.
+  - Se aprietan a mano.
+- **Ranura guía:** cada extremo de la carcasa tiene una ranura abierta arriba y abajo, con 0.25 mm de holgura por lado. La platina entra en ella cuando el módulo sube, así que centra el módulo a lo ancho y lo guía.
+- **Ranuras de la platina:** dejan bajar el módulo 4 mm y subir 0.5 mm desde su posición. Con los moleteados flojos, el módulo queda colgado de ellos y no se cae.
+- **Hacia afuera:** las cabezas de los moleteados quedan 12.2 mm fuera de cada placa extrema.
+
+**Montar el módulo** (las platinas ya están atornilladas al disipador):
+
+1. Subir el módulo entre las dos platinas, que entran en sus ranuras guía.
+2. Poner los 4 moleteados sin apretar. El módulo queda colgado.
+3. Empujar el módulo hacia arriba hasta que la carcasa asiente en el disipador y apretar los 4 moleteados a mano.
+
+**Bajar el módulo:** aflojar los 4 moleteados (el módulo baja 4 mm y queda colgado), sostenerlo y sacarlos. Para cambiar un ventilador no hace falta bajarlo: el portaventilador sale solo, como antes.
+
+**Piezas comerciales de la fijación**, para un módulo:
+
+| Pieza | Cantidad |
+| --- | --- |
+| Platina de aluminio de 1/8" × 3/4" × 106 mm, con 2 avellanados y 2 ranuras (`06_platina_lateral`) | 2 |
+| Tornillo avellanado M4 × 10, DIN 7991, inoxidable | 4 |
+| Tornillo moleteado M4 × 8, tipo DIN 464, inoxidable | 4 |
+| Inserto roscado M4 de latón para termofijar, de 5.6 mm de diámetro y 5.7 mm de largo | 4 |
 
 ### Ubicación en el Ensamblaje OE
 
 - **Ejes:** x es la vertical (hacia arriba), y va de la caja hacia el poste en negativo y z a lo ancho.
-- **Altura (x):** la carcasa va de x = −14.7 mm (1 mm bajo el disipador, que llena el empaque de salida) hasta x = −80.2 mm con la 9WPA y −93.2 mm con la PFC y la QFR.
-  - Las manijas llegan a −98.2 mm con la 9WPA y a −111.2 mm con la PFC y la QFR.
+- **Altura (x):** la carcasa va de x = −13.7 mm (la cara de entrada del disipador, donde asienta) hasta x = −79.0 mm con la 9WPA y −92.0 mm con la PFC y la QFR.
+  - Las manijas llegan a −97.0 mm con la 9WPA y a −110.0 mm con la PFC y la QFR.
   - El fondo de la caja está en −103.7 mm.
-- **Profundidad (y):** de −37.5 a −129.7 mm con los de 60 mm y de −35.7 a −142.4 mm con el de 80 mm. La lámina frontal está en −33.65 mm y el plano del soporte de poste en −148.65 mm.
-- **Ancho (z):** de 778.7 a 1215.7 mm.
+  - Las platinas van de x = −77.7 a 28.3 mm.
+- **Profundidad (y):** la carcasa va de −34.15 a −130.65 mm con los de 60 mm y de −34.15 a −142.35 mm con el de 80 mm.
+  - La lámina frontal está en −33.65 mm, la cara exterior del protector en −128.65 mm y el plano del soporte de poste en −148.65 mm.
+  - Las platinas van centradas en y = −65.45 mm.
+- **Ancho (z):** la carcasa va de 778.2 a 1216.2 mm. Con las platinas, de 776.5 a 1217.9 mm, y con las cabezas de los moleteados, de 767.5 a 1226.9 mm.
 - **Bahías:** la 1 queda en el extremo z+ (centro en z = 1163.2 mm con los de 60 mm y 1152.8 mm con el de 80 mm). El número de cada bahía va en la cara de abajo de la carcasa.
 - **Referencias simplificadas:** las piezas `ref_` del STEP son copias simplificadas del disipador, el protector y la pared de la lámina frontal. Al insertar el STEP en el ensamble se suprimen.
 - **Piezas sueltas:** las de la carpeta de cada STEP están en las coordenadas del modelo, no en las del ensamble.
@@ -66,41 +133,64 @@ El módulo se revisó contra las piezas reales del Ensamblaje OE con `cad/revisa
 
 | Luz mínima entre | 9WPA | PFC | QFR |
 | --- | --- | --- | --- |
-| Carcasa y lámina frontal | 3.8 mm | 3.8 mm | 2.0 mm |
+| Carcasa y lámina frontal | 0.5 mm | 0.5 mm | 0.5 mm |
 | Tornillos de la tarjeta y lámina frontal | 4.9 mm | 4.9 mm | 2.4 mm |
 | Portaventilador y lámina frontal | 8.0 mm | 8.0 mm | 5.5 mm |
-| Carcasa y chapa cuerpo | 5.0 mm | 5.0 mm | 3.2 mm |
-| Carcasa y chapa transceivers | 6.0 mm | 6.0 mm | 4.2 mm |
-| Carcasa y disipador, protector o soporte de poste | 1 mm (empaque de salida) | 1 mm | 1 mm |
-| Carcasa y plano del soporte de poste | 19.0 mm | 19.0 mm | 6.3 mm |
-| Manijas y fondo de la caja | 5.5 mm por encima | 7.5 mm por debajo | 7.5 mm por debajo |
+| Carcasa y chapa cuerpo | 1.7 mm | 1.7 mm | 1.7 mm |
+| Carcasa y chapa transceivers | 2.7 mm | 2.7 mm | 2.7 mm |
+| Carcasa y disipador o protector | contacto (asienta) | contacto | contacto |
+| Carcasa y soporte de poste, por arriba | 0.3 mm (alivio) | 0.3 mm | 0.3 mm |
+| Carcasa y plano del soporte de poste, hacia el poste | 18.0 mm | 18.0 mm | 6.3 mm |
+| Platina y pestaña del protector | 3.7 mm | 3.7 mm | 3.7 mm |
+| Manijas y fondo de la caja | 6.7 mm por encima | 6.3 mm por debajo | 6.3 mm por debajo |
 
-- **Solapes:** no hay ninguno, salvo los 4 tornillos M4 con el disipador. El disipador V1 todavía no tiene esos agujeros (ver «Puntos abiertos»).
-- **Revisión interna:** el generador revisó 157 pares con cada ventilador de 60 mm y 130 con el de 80 mm, sin interferencias. Incluye la pared de la lámina frontal y el barrido de cada portaventilador al sacarlo.
+- **Solapes:** solo los 4 tornillos avellanados con el disipador (343 mm³), porque el disipador V1 todavía no tiene esas roscas (ver «Puntos abiertos»).
+- **Contactos:** la carcasa asienta en el disipador y en el borde del protector, y las platinas en las placas extremas. Son los apoyos de la fijación.
+- **Revisión interna:** el generador revisó 167 pares con cada ventilador de 60 mm y 143 con el de 80 mm, sin interferencias.
+  - Incluye la pared de la lámina frontal, el barrido de cada portaventilador al sacarlo, la subida del módulo entre las platinas, los tornillos y los insertos.
+  - También revisa que quede material alrededor de las roscas de las placas extremas y de los insertos.
 
 | 9WPA0612P4G001 | PFC0612DE-F00 | QFR0812UHEVN9 |
 | --- | --- | --- |
 | ![](img/30_OE_ensamble_60mm_9WPA0612P4G001.png) | ![](img/30_OE_ensamble_60mm_PFC0612DE-F00.png) | ![](img/30_OE_ensamble_80mm_QFR0812UHEVN9.png) |
 | ![](img/31_OE_corte_60mm_9WPA0612P4G001.png) | ![](img/31_OE_corte_60mm_PFC0612DE-F00.png) | ![](img/31_OE_corte_80mm_QFR0812UHEVN9.png) |
+| ![](img/32_OE_platina_lateral_60mm_9WPA0612P4G001.png) | ![](img/32_OE_platina_lateral_60mm_PFC0612DE-F00.png) | ![](img/32_OE_platina_lateral_80mm_QFR0812UHEVN9.png) |
+| ![](img/33_OE_apoyos_rigidos_60mm_9WPA0612P4G001.png) | ![](img/33_OE_apoyos_rigidos_60mm_PFC0612DE-F00.png) | ![](img/33_OE_apoyos_rigidos_80mm_QFR0812UHEVN9.png) |
+
+### Insertar el módulo en el Ensamblaje OE
+
+`cad/insertar_en_ensamble.py` junta el STEP del módulo y el del ensamble en un solo STEP:
+
+- El módulo queda en su lugar, sin las referencias simplificadas (`ref_`).
+- La raíz tiene dos hijos: el ensamble, tal como estaba, y el módulo.
+
+```bash
+python3 cad/insertar_en_ensamble.py cad/step/F58HS_QR_por_ventilador_OE_60mm_9WPA0612P4G001.step Ensamblaje_OE.STEP Ensamblaje_OE_con_QR.step
+```
+
+El resultado tiene el diseño completo del equipo, así que **no se sube a este repositorio**, que es público.
 
 ### Medidas de cada versión (disipador V1)
 
 | Ventilador | Bahías | Paso | Carcasa: ancho × fondo × alto | Fondo con manijas | Plástico: carcasa / portaventilador |
 | --- | --- | --- | --- | --- | --- |
-| 9WPA0612P4G001 | 5 | 83 mm | 437 × 65.5 × 92.2 mm | 83.5 mm | 369 / 26 cm³ |
-| PFC0612DE-F00 | 5 | 83 mm | 437 × 78.5 × 92.2 mm | 96.5 mm | 439 / 34 cm³ |
-| QFR0812UHEVN9 | 4 | 103.75 mm | 437 × 78.5 × 106.7 mm | 96.5 mm | 470 / 46 cm³ |
+| 9WPA0612P4G001 | 5 | 83 mm | 438 × 65.3 × 96.5 mm | 83.3 mm | 409 / 27 cm³ |
+| PFC0612DE-F00 | 5 | 83 mm | 438 × 78.3 × 96.5 mm | 96.3 mm | 487 / 34 cm³ |
+| QFR0812UHEVN9 | 4 | 103.75 mm | 438 × 78.3 × 108.2 mm | 96.3 mm | 490 / 47 cm³ |
+
+Cada platina tiene 6 cm³ de aluminio, unos 16 g.
 
 ### Archivos (disipador V1)
 
 | Archivo | Contenido |
 | --- | --- |
-| `step/F58HS_QR_por_ventilador_OE_60mm_9WPA0612P4G001.step` | Carcasa, tarjeta y 5 portaventiladores con sus ventiladores, más las referencias simplificadas del equipo |
+| `step/F58HS_QR_por_ventilador_OE_60mm_9WPA0612P4G001.step` | Carcasa, tarjeta, platinas con sus tornillos e insertos y 5 portaventiladores con sus ventiladores, más las referencias simplificadas del equipo |
 | `step/F58HS_QR_por_ventilador_OE_60mm_PFC0612DE-F00.step` | Lo mismo, con PFC0612DE-F00 |
 | `step/F58HS_QR_por_ventilador_OE_80mm_QFR0812UHEVN9.step` | Lo mismo, con 4 QFR0812UHEVN9 |
-| `stl/F58HS_QR_por_ventilador_OE_<ventilador>_stl.zip` | Las piezas en STL: 13 distintas, 64 en total con los de 60 mm y 53 con el de 80 mm. Están en las coordenadas del ensamble |
+| `stl/F58HS_QR_por_ventilador_OE_<ventilador>_stl.zip` | Las piezas en STL: 14 distintas, 68 en total con los de 60 mm y 58 con el de 80 mm. Están en las coordenadas del ensamble |
+| `insertar_en_ensamble.py` | Junta el STEP del módulo con el del ensamble (ver «Insertar el módulo en el Ensamblaje OE») |
 
-Cada STEP tiene una carpeta con el mismo nombre y las mismas piezas que en la sección siguiente (`01_carcasa.step` a `10_portaventilador_con_ventilador_repuesto.step`).
+Cada STEP tiene una carpeta con el mismo nombre y sus piezas: `01_carcasa`, `02_portaventilador`, `05_tarjeta_ventiladores_ref`, `06_platina_lateral` y `10_portaventilador_con_ventilador_repuesto`. Sin empaques, ya no están `03_empaque_ventilador` ni `04_empaque_salida`.
 
 ### Regenerar (disipador V1)
 
@@ -132,22 +222,34 @@ Si cambia el disipador, sus medidas están en `DISIPADORES["OE"]`, al principio 
 
 ### Puntos abiertos (disipador V1)
 
-- **Rosca en las placas extremas:** el disipador V1 necesita 4 agujeros M4 de unos 12 mm de fondo en la cara de abajo de las placas extremas.
-  - Van a 5 mm del borde exterior y a 20 y 68 mm de la raíz de las aletas.
-  - En el ensamble quedan en y = −62.45 y −110.45 mm, con z = 1209.7 y 784.7 mm.
-  - El disipador es un perfil extruido, así que hay otra opción: poner en cada placa extrema un canal para tornillo (screw port) a lo largo del perfil y usar tornillos autorroscantes. Así no hay que mecanizar.
-- **Tarjeta de ventiladores:** su lado abierto queda contra la lámina frontal, a 3.8 mm (2 mm con el de 80 mm).
-  - Se monta en la carcasa antes de atornillar la carcasa al disipador.
-  - Para cambiarla hay que bajar la carcasa (4 tornillos). Los ventiladores se siguen cambiando sin herramientas.
-- **Cable al controlador:** sale por el extremo de la bahía 1 (z+). Falta definir por dónde entra a la caja: un prensaestopas en la lámina frontal o uno de los 12 agujeros del fondo.
+- **Roscas en las placas extremas:** el disipador V1 necesita 4 agujeros roscados M4, 2 en la cara exterior de cada placa extrema.
+  - Van a 12 y 32 mm sobre la cara de entrada y a 23 mm de la raíz de las aletas.
+  - En el ensamble quedan en x = −1.72 y 18.28 mm, con y = −65.45 mm, en las caras z = 1214.7 y 779.7 mm.
+  - Broca de 3.3 mm y rosca de 8 mm de fondo. La placa tiene 10 mm, así que también pueden ser pasantes. El tornillo enrosca unos 6.8 mm.
+  - Otra opción, sin mecanizar: un canal en T a lo largo del perfil, en la cara exterior de cada placa extrema, con tuercas de martillo M4.
+- **Sin empaques, para probar en el prototipo:**
+  - **Fuga de aire:** medir la presión en el pleno, o el caudal, con todos los ventiladores y con uno apagado. Si la fuga pesa, se puede bajar la luz de la banda o del collar.
+  - **Vibración del ventilador:** ahora va unido rígido a la carcasa y al disipador, así que su vibración pasa al equipo sin aislamiento. Hay que medirla. Si hace falta, se pueden poner pasadores antivibración entre el ventilador y el portaventilador, por los mismos agujeros; los apoyos del portaventilador no cambian.
+  - **Asiento de la carcasa:** una carcasa moldeada de 438 mm puede salir alabeada. Hay que pedir planitud en su cara de salida (por ejemplo, 0.2 mm). El borde del protector tiene que quedar al ras de la cara de entrada del disipador, o hasta 0.1 mm adentro, porque la carcasa también asienta en él.
+  - **Moleteados que no se aflojen:** que tengan parche de nylon en la rosca. Conviene que los insertos tengan pestaña, o un limitador de compresión, para que la platina apriete contra metal y no contra plástico. El plástico cede con el calor y el apriete se pierde.
+  - **Fondo del ventilador:** la luz de 0.8 mm a la mampara supone una tolerancia de ±0.5 mm. Hay que verificarla en el plano de cada ventilador.
+- **Moleteados sueltos:** no son cautivos, así que en el poste se pueden caer. Opciones para evaluar:
+  - Tornillo cautivo con resorte, tipo PEM PF11M-M4. Pide un agujero redondo de 7.92 mm en la platina, en vez de la ranura, y un alivio en la carcasa.
+  - Tornillo moleteado con cuello reducido, tipo Ganter GN 653.2-M4. Queda retenido en la platina, pero la punta sobresale detrás de ella.
+  - Cualquiera de los dos cambia el módulo colgado de las ranuras.
+- **Moleteados hacia afuera:** las cabezas quedan 12.2 mm fuera de cada placa extrema y hasta 11 mm fuera del contorno de la caja. Hay que revisar que no estorben en el embalaje ni al montar el equipo en el poste.
+- **Tarjeta de ventiladores:** va en su canal de la carcasa, abierto hacia la lámina frontal, a 6.9 mm de ella (4.4 mm con el de 80 mm).
+  - Se monta en la carcasa antes de subir el módulo.
+  - Para cambiarla hay que bajar el módulo (4 moleteados, sin herramientas). Los ventiladores se siguen cambiando sin bajarlo.
+- **Cable al controlador:** sale por el extremo de la bahía 1 (z+), junto a la platina. Falta definir por dónde entra a la caja: un prensaestopas en la lámina frontal o uno de los 12 agujeros del fondo.
 - **Lado del poste:** los pulsadores de las trabas quedan del lado del poste.
-  - Hasta el plano del soporte de poste hay 19 mm con los de 60 mm y 6.3 mm con el de 80 mm. Donde el poste se curva hay más espacio.
+  - Hasta el plano del soporte de poste hay 18 mm con los de 60 mm y 6.3 mm con el de 80 mm. Donde el poste se curva hay más espacio.
   - Hay que probar el cambio con guantes, sobre todo con el de 80 mm.
-- **Manijas bajo la caja:** con la PFC y la QFR, las manijas quedan 7.5 mm por debajo del fondo de la caja.
+- **Manijas bajo la caja:** con la PFC y la QFR, las manijas quedan 6.3 mm por debajo del fondo de la caja.
 - **Fuera del módulo, para revisar con el equipo térmico:**
   - **Salida del aire:** arriba, la pantalla de sol queda 20 mm sobre el disipador y tapa 75 de los 85 mm de las aletas. Ese aire tiene que salir de lado. Por una estimación de áreas, sale por unos 11 300 mm², cerca de 44 % del paso entre aletas (25 800 mm²). Puede sumar una pérdida de presión del orden de la de las aletas.
   - **Protector:** en el ensamble, el protector se monta 0.4 mm sobre la placa extrema del lado z+ (4 900 mm³ de solape). No afecta al módulo.
-- **Los demás puntos** del concepto C siguen abiertos: recirculación, receptáculo, cable del ventilador, guantes, antivibración, material y pruebas (ver «Supuestos y puntos abiertos» en la sección siguiente).
+- **Los demás puntos** del concepto C siguen abiertos: recirculación, receptáculo, cable del ventilador, guantes, material y pruebas (ver «Supuestos y puntos abiertos» en la sección siguiente). Lo que allí se dice de los empaques aplica solo a la versión con el disipador del reporte térmico.
 
 ## Concepto C: quick release en cada ventilador
 

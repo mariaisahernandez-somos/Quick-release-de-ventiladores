@@ -42,6 +42,7 @@ NUMERO_C = {
     "empaque_ventilador": "03_empaque_ventilador",
     "empaque_salida": "04_empaque_salida",
     "tarjeta_ventiladores_ref": "05_tarjeta_ventiladores_ref",
+    "platina_lateral": "06_platina_lateral",
 }
 EXCLUIR = {"ref_disipador_experimental", "ref_disipador_85mm"}  # y todo lo que empieza con "ref_"
 TOL, ANG = 0.02, 0.1        # desviación máxima de la malla: mm y radianes

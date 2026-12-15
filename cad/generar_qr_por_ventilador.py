@@ -23,22 +23,39 @@ Disipadores (segundo argumento):
          ancho, 37 aletas horizontales de 3 mm a 11 mm de paso y 85 mm de
          alto, base de 10 mm, placas extremas de 10 mm y protector de 1.2 mm
          sobre las puntas. El aire entra por la cara de abajo del disipador.
-         Bajo esa cara, del lado de la base, baja la lámina frontal: la
-         carcasa le deja luz (con 80 mm, el eje de los ventiladores se corre
-         7.5 mm hacia el poste). El STEP sale en las coordenadas del
-         Ensamblaje OE: se inserta con el origen coincidente y queda en su
-         lugar.
+         Bajo esa cara, del lado de la base, baja la lámina frontal. La
+         carcasa tapa toda la cara de entrada: va de la lámina frontal (0.5 mm
+         de luz) a 2 mm más allá del protector (con 80 mm, el eje de los
+         ventiladores se corre 7.5 mm hacia el poste). Se sujeta con platinas
+         laterales, no con tornillos por debajo, y no lleva empaques: la
+         carcasa asienta directo en el disipador y cada portaventilador se
+         ubica en apoyos rígidos (ver Piezas). El STEP sale en las
+         coordenadas del Ensamblaje OE: se inserta con el origen coincidente
+         y queda en su lugar.
 
 Piezas:
   Carcasa (fija): alojamientos, mampara, pleno unificado hasta la boca entre
     los rieles (o placas extremas) del disipador, canal de la tarjeta y
-    columnas para 4 tornillos M4 a las puntas de los rieles.
+    columnas para 4 tornillos M4 a las puntas de los rieles (ref85) o, en el
+    OE, una ranura guía y 2 insertos roscados M4 en cada extremo.
+  Platinas laterales (OE): una platina comercial de aluminio de 3/4" x 1/8"
+    en cada extremo. Va fija a la cara exterior de la placa extrema del
+    disipador con 2 tornillos avellanados M4 x 10. El módulo sube entre las
+    dos platinas, guiado por sus ranuras, y se sujeta con 2 tornillos
+    moleteados M4 x 8 por lado, a mano, por ranuras verticales de la platina:
+    flojos, el módulo queda colgado de ellos; se sube hasta que la carcasa
+    asienta en el disipador y se aprietan.
   Portaventilador (uno por ventilador): camisa alrededor del ventilador,
     frente con rejilla de dedos, manija, traba en voladizo con pulsador y
-    quilla con el conector blind-mate del ventilador.
+    quilla con el conector blind-mate del ventilador. En el OE, sin
+    empaques, se ubica en apoyos rígidos: un collar en la boca del
+    alojamiento y una banda de centrado junto a la mampara (0.1 mm por
+    lado), el anclaje del brazo en su ranura angosta, la quilla en su
+    ranura, el frente contra la carcasa y el diente en el labio.
   Tarjeta de ventiladores (fija): un conector por alojamiento y el conector
     del cable al controlador.
-  Empaque de cada ventilador en la mampara y empaque de salida.
+  Empaque de cada ventilador en la mampara y empaque de salida (solo en
+    ref85; el OE no lleva empaques).
 
 Sistema de coordenadas del modelo (mm), el mismo de los conceptos anteriores:
   X = a lo largo de la fila de ventiladores (0 ... ancho del disipador)
@@ -73,18 +90,26 @@ CATALOGO = {
 # Disipadores. Medidas en el sistema del modelo. LOC ubica el modelo en el
 # ensamble del usuario (origen de la boca en x, y de la raíz de las aletas,
 # z de la placa extrema donde empieza X). Z_WALL es una pared bajo la boca,
-# del lado de la base (la cara exterior de la lámina frontal); la carcasa le
-# deja CLR_WALL de luz. Z_POLE es el plano del poste (cara trasera del
-# soporte de poste) e Y_BOTTOM el fondo de la caja.
+# del lado de la base (la cara exterior de la lámina frontal): el eje de los
+# ventiladores le deja CLR_WALL de luz a la quilla y la carcasa, LUZ_PARED.
+# Z_POLE es el plano del poste (cara trasera del soporte de poste) e
+# Y_BOTTOM el fondo de la caja. SOBRE_PROT es lo que la carcasa pasa del
+# protector hacia el poste. FIJACION: "tornillos" (4 M4 por debajo, a las
+# puntas de los rieles) o "platinas" (laterales, a las placas extremas).
+# EMPAQUES=False quita el empaque de cada ventilador y el de salida: la
+# carcasa asienta directo en el disipador y el portaventilador se ubica en
+# puntos rígidos (banda de centrado, collar, frente y diente).
 DISIPADORES = {
     "ref85": dict(W=430.0, H_T=85.0, BASE_T=11.0, LID_T=2.0, RAIL_W=12.0,
                   FIN_T=1.5, FIN_PITCH=18.5, L_HS=200.0, X_PAD=0.0, LOC=None,
-                  Z_WALL=None, nombre="disipador del informe térmico"),
+                  Z_WALL=None, SOBRE_PROT=1.0, FIJACION="tornillos",
+                  nombre="disipador del informe térmico"),
     "OE": dict(W=435.0, H_T=85.0, BASE_T=10.0, LID_T=1.2, RAIL_W=10.0,
-               FIN_T=3.0, FIN_PITCH=11.0, L_HS=290.0, X_PAD=1.0,
-               LOC=(-13.7191, -42.4515, 1214.7), Z_WALL=-8.8,
+               FIN_T=3.0, FIN_PITCH=11.0, L_HS=290.0, X_PAD=1.5,
+               LOC=(-13.7191, -42.4515, 1214.7), Z_WALL=-8.8, LUZ_PARED=0.5,
                WALL_BOX=(-1.0, 436.0, -90.0, 0.0, -10.0, -8.8),
-               Z_POLE=106.2, Y_BOTTOM=-90.0,
+               Z_POLE=106.2, Y_BOTTOM=-90.0, SOBRE_PROT=2.0,
+               FIJACION="platinas", PL_ZC=23.0, EMPAQUES=False,
                nombre="Disipador superior V1 del Ensamblaje OE"),
 }
 ARGS = sys.argv[1:]
@@ -94,6 +119,7 @@ if REF not in CATALOGO or DIS not in DISIPADORES or len(ARGS) > 2:
     sys.exit(f"Uso: generar_qr_por_ventilador.py [{' | '.join(CATALOGO)}] "
              f"[{' | '.join(DISIPADORES)}]")
 DD = DISIPADORES[DIS]
+EMP = DD.get("EMPAQUES", True)
 F = float(CATALOGO[REF]["F"])        # lado del ventilador
 FD = CATALOGO[REF]["FD"]             # fondo del ventilador
 N = CATALOGO[REF]["N"]               # ventiladores
@@ -125,6 +151,18 @@ T_BZ = 3.0               # espesor del frente
 BZ = B + 3.0             # semiancho del frente (tapa 3 mm de la cara de la carcasa)
 LEAD_IN = 1.5            # chaflán de entrada de cada alojamiento
 WALL = 2.5               # pared de la carcasa donde está aligerada
+# Sin empaques, puntos de apoyo rígidos del portaventilador: atrás, el
+# alojamiento se angosta en una banda junto a la mampara (centra la camisa y
+# cierra el paso del aire alrededor de ella); adelante, un collar del
+# portaventilador entra en la boca del alojamiento.
+BANDA = None if EMP else (0.1, 4.0, 0.4)   # luz por lado, largo, chaflán de entrada
+COLLAR = None if EMP else (BC - 0.1, 5.0)  # sobremedida por lado (0.1 mm de luz) y largo
+SLOT_BANDA = 0.2         # en la banda, luz por lado del anclaje del brazo en su ranura
+# Sin empaques, la cara de salida de la carcasa asienta en la boca del
+# disipador (base, placas extremas) y en el borde del protector. Desde 0.3 mm
+# antes de la cara exterior del protector se alivia 0.3 mm, para no asentar
+# en otras piezas (soporte del poste) ni tocarlas en la arista.
+ALIVIO = None if EMP else 0.3
 
 # Quilla: va bajo la camisa, a la derecha. Lleva el conector del
 # portaventilador atrás y el cable del ventilador. Solo cabe en su ranura en
@@ -164,7 +202,7 @@ TOOTH_H = 1.6            # el diente sube 1.3 mm sobre el techo de la ranura
 LIP = 2.5                # labio de la carcasa que retiene el diente
 
 # Posiciones en Y, desde la salida hacia el frente
-Y_OUT = -1.0             # cara de salida de la carcasa (empaque hasta Y = 0)
+Y_OUT = -1.0 if EMP else 0.0   # cara de salida (con empaque, el empaque llega a Y = 0)
 Y_P2 = -4.0              # fin del difusor
 L_DIF = 20.0             # difusor: de la salida de los ventiladores a 85 mm
 Y_P1 = Y_P2 - L_DIF
@@ -172,7 +210,10 @@ L_STR = 13.0             # tramo recto del pleno, sobre el canal de la tarjeta
 Y_BH1 = Y_P1 - L_STR     # cara trasera de la mampara
 T_BH = 2.5
 Y_BH0 = Y_BH1 - T_BH     # cara delantera de la mampara
-GK_T = 2.0               # empaque del ventilador, comprimido (3 mm libre)
+# Con empaque: empaque del ventilador comprimido (3 mm libre). Sin empaque:
+# luz del ventilador y la camisa a la mampara, mayor que la tolerancia de
+# fondo del ventilador (±0.5 mm), para que nunca la toque antes de trabar.
+GK_T = 2.0 if EMP else 0.8
 Y_F1 = Y_BH0 - GK_T      # cara de salida del ventilador
 Y_F0 = Y_F1 - FD         # cara de entrada del ventilador
 Y_HF = Y_F0              # cara frontal de la carcasa = tope del frente
@@ -192,7 +233,12 @@ X_CH = (20.0, W - 18.0)
 Z_PCB1 = KZ0 + 0.5       # cara superior de la tarjeta
 Z_PCB0 = Z_PCB1 - PCB_T
 
+FIJ = DD["FIJACION"]
+LUZ_PARED = DD.get("LUZ_PARED", CLR_WALL)
 Z_BOT = min(KZ0 - K_FLOOR, -5.0)
+if FIJ == "platinas" and DD["Z_WALL"] is not None:
+    # La carcasa tapa la base del disipador hasta la lámina frontal
+    Z_BOT = min(KZ0 - K_FLOOR, DD["Z_WALL"] + LUZ_PARED)
 
 
 def plenum_z(y):
@@ -202,13 +248,29 @@ def plenum_z(y):
     k = min(1.0, (y - Y_P1) / (Y_P2 - Y_P1))
     return Z_PL0 * (1 - k), Z_PL1 + (H_T - Z_PL1) * k
 
-Z_TOP = max(Z_SLOT + 2.5, H_T + LID_T + 1.0)
+Z_TOP = max(Z_SLOT + 2.5, H_T + LID_T + DD["SOBRE_PROT"])
 
-# Tornillos M4 x 20 de la carcasa a las puntas de los rieles
+# Tornillos M4 x 20 de la carcasa a las puntas de los rieles (FIJACION "tornillos")
 Z_MT = (20.0, 68.0)
-MOUNT = [(x, z) for x in (RAIL_W / 2, W - RAIL_W / 2) for z in Z_MT]
+MOUNT = ([(x, z) for x in (RAIL_W / 2, W - RAIL_W / 2) for z in Z_MT]
+         if FIJ == "tornillos" else [])
 CB_D = 7.6               # acceso a la cabeza (cabeza cilíndrica M4, d = 7)
 Y_SEAT = Y_OUT - 10.0    # asiento de la cabeza
+
+# Platinas laterales (FIJACION "platinas"). Cada una va contra la cara
+# exterior de una placa extrema: la del lado del alojamiento 1 en X = 0 (y
+# sale hacia -X), la otra en X = W (sale hacia +X).
+PL_SIDES = [(-1, 0.0), (1, W)]       # (sentido hacia afuera, cara de la placa extrema)
+PL_T, PL_W = 3.175, 19.05            # platina de aluminio de 1/8" x 3/4"
+PL_ZC = DD.get("PL_ZC", 23.0)        # centro: entre la base y la pestaña del protector
+PL_Y = (-64.0, 42.0)                 # de la carcasa a la placa extrema
+PL_HS_Y = (12.0, 32.0)               # tornillos avellanados M4 x 10 a la placa extrema
+PL_MOD_Y = (-18.0, -52.0)            # tornillos moleteados M4 x 8, con el módulo asentado
+PL_DOWN, PL_UP = 4.0, 0.5            # la ranura deja bajar el módulo 4 mm y subir 0.5 mm
+PL_GAP = 0.25                        # holgura de la ranura guía de la carcasa, por lado
+HS_TAP = 8.0                         # rosca M4 en la placa extrema
+INS_D, INS_L = 5.6, 5.7              # inserto roscado M4 de latón (termofijado)
+TS_HEAD = (16.0, 7.0, 8.0, 2.0)      # tornillo moleteado: cabeza d x alto, cuello d x alto
 
 # Tornillos PT 3 x 8 de la tarjeta, en tetones del canal
 Y_PTS = (Y_CH0 + Y_CH1) / 2
@@ -238,6 +300,19 @@ def cyl_y(x, z, d, y0, y1):
 def cyl_z(x, y, d, z0, z1):
     return (cq.Workplane("XY").center(x, y).circle(d / 2)
             .extrude(z1 - z0).translate((0, 0, z0)))
+
+
+def cyl_x(y, z, d, x0, x1):
+    x0, x1 = sorted((x0, x1))
+    return (cq.Workplane("YZ").center(y, z).circle(d / 2)
+            .extrude(x1 - x0).translate((x0, 0, 0)))
+
+
+def cone_x(y, z, d0, d1, x0, x1):
+    """Cono de eje X: diámetro d0 en x0 y d1 en x1."""
+    v = cq.Vector(1 if x1 > x0 else -1, 0, 0)
+    return cq.Workplane("XY").add(cq.Solid.makeCone(
+        d0 / 2, d1 / 2, abs(x1 - x0), cq.Vector(x0, y, z), v))
 
 
 def cyl_seg(p0, p1, d):
@@ -275,11 +350,30 @@ def bay_cut(xc):
     """Alojamiento de un portaventilador: camisa, ranura del brazo de la
     traba con su ventana y ranura de la quilla."""
     kx0, kx1 = keel_x(xc)
-    b = box(xc - B, xc + B, Y_HF - 1, Y_BH0, ZC - B, ZC + B)
-    b = b.union(box(xc - SLOT_W, xc + SLOT_W, Y_HF - 1, Y_BH0, ZC + B - 0.1, Z_SLOT))
+    if BANDA:
+        # Banda de centrado junto a la mampara, con chaflán de entrada. En
+        # ella, la ranura del brazo se angosta a 45° alrededor del anclaje del
+        # brazo: lo guía de lado y cierra el paso del aire por la ranura.
+        luz, lb, ch = BANDA
+        bb, yb = S + luz, Y_BH0 - lb
+        b = box(xc - B, xc + B, Y_HF - 1, yb - ch, ZC - B, ZC + B)
+        b = b.union(loft_y(yb - ch - 0.01, (xc - B, xc + B, ZC - B, ZC + B),
+                           yb, (xc - bb, xc + bb, ZC - bb, ZC + bb)))
+        b = b.union(box(xc - bb, xc + bb, yb - 0.01, Y_BH0, ZC - bb, ZC + bb))
+        sw = ARM_W / 2 + SLOT_BANDA
+        ys = yb - ch - (SLOT_W - sw)
+        b = b.union(box(xc - SLOT_W, xc + SLOT_W, Y_HF - 1, ys, ZC + B - 0.1, Z_SLOT))
+        b = b.union(loft_y(ys - 0.01, (xc - SLOT_W, xc + SLOT_W, ZC + B - 0.1, Z_SLOT),
+                           yb - ch, (xc - sw, xc + sw, ZC + B - 0.1, Z_SLOT)))
+        b = b.union(box(xc - sw, xc + sw, yb - ch - 0.01, Y_BH0, ZC + bb - 0.1, Z_SLOT))
+        z_kl = ZC - S + 0.1
+    else:
+        b = box(xc - B, xc + B, Y_HF - 1, Y_BH0, ZC - B, ZC + B)
+        b = b.union(box(xc - SLOT_W, xc + SLOT_W, Y_HF - 1, Y_BH0, ZC + B - 0.1, Z_SLOT))
+        z_kl = ZC - B + 0.1
     b = b.union(box(xc - ARM_W / 2 - 1, xc + ARM_W / 2 + 1, Y_HF + LIP, Y_HF + LIP + 8,
                     Z_SLOT - 0.1, Z_TOP + 1))
-    b = b.union(box(kx0 - 0.3, kx1 + 0.3, Y_HF - 1, Y_CH0 + 0.1, KZ0 - 0.5, ZC - B + 0.1))
+    b = b.union(box(kx0 - 0.3, kx1 + 0.3, Y_HF - 1, Y_CH0 + 0.1, KZ0 - 0.5, z_kl))
     return b
 
 
@@ -328,6 +422,19 @@ def make_housing():
     for x, z in MOUNT:
         h = h.cut(cyl_y(x, z, CB_D, Y_HF - 1, Y_SEAT))
         h = h.cut(cyl_y(x, z, 4.5, Y_SEAT - 0.1, Y_OUT + 1))
+
+    if ALIVIO:
+        h = h.cut(box(-X_PAD - 1, W + X_PAD + 1, Y_OUT - ALIVIO, Y_OUT + 1,
+                      H_T + LID_T - ALIVIO, Z_TOP + 1))
+
+    # Platinas: en cada extremo, ranura guía abierta arriba y abajo (la
+    # platina pasa por ella cuando el módulo sube) y 2 insertos M4
+    if FIJ == "platinas":
+        z0, z1 = PL_ZC - PL_W / 2 - PL_GAP, PL_ZC + PL_W / 2 + PL_GAP
+        for s, xf in PL_SIDES:
+            h = h.cut(box(xf, xf + s * (X_PAD + 1), Y_HF - 1, Y_OUT + 1, z0, z1))
+            for y in PL_MOD_Y:
+                h = h.cut(cyl_x(y, PL_ZC, INS_D, xf + s, xf - s * (INS_L + 0.8)))
     return h
 
 
@@ -355,19 +462,26 @@ def lightening():
     ya = Y_CH1 + t
     bot = bot.union(loft_y(ya, (xa, xb, Z_BOT - 1, plenum_z(ya)[0] - t),
                            y_fl, (xa, xb, Z_BOT - 1, plenum_z(y_fl)[0] - t)))
-    # Extremos: alrededor de los tubos de acceso de los tornillos M4
-    zt0 = Z_MT[0] + CB_D / 2 + t          # entre los dos tubos
-    zt1 = Z_MT[1] - CB_D / 2 - t
-    zlo = Z_MT[0] - CB_D / 2 - t          # bajo el tubo de abajo
-    zhi = Z_MT[1] + CB_D / 2 + t          # sobre el tubo de arriba
     ends = []
+    xbay, xpl = XC[0] - B - t, X_IN[0] - t
+    if FIJ == "platinas":
+        # Extremos: macizos en la franja de la platina (ranura guía e
+        # insertos); aligerados por encima y por debajo de ella
+        zlo = PL_ZC - PL_W / 2 - PL_GAP - t
+        zhi = PL_ZC + PL_W / 2 + PL_GAP + t
+    else:
+        # Extremos: alrededor de los tubos de acceso de los tornillos M4
+        zt0 = Z_MT[0] + CB_D / 2 + t          # entre los dos tubos
+        zt1 = Z_MT[1] - CB_D / 2 - t
+        zlo = Z_MT[0] - CB_D / 2 - t          # bajo el tubo de abajo
+        zhi = Z_MT[1] + CB_D / 2 + t          # sobre el tubo de arriba
     for left in (True, False):
         def xs(a, b):
             return (a, b) if left else (W - b, W - a)
-        xbay, xpl = XC[0] - B - t, X_IN[0] - t
-        ends += [box(*xs(xo0, xbay), Y_HF - 1, Y_BH1, zt0, zt1),
-                 box(*xs(xo0, xpl), Y_BH1 - 0.01, y_fl, zt0, zt1),
-                 box(*xs(xo0, xbay), Y_HF + t, Y_CH0 - t, Z_BOT - 1, zlo),
+        if FIJ != "platinas":
+            ends += [box(*xs(xo0, xbay), Y_HF - 1, Y_BH1, zt0, zt1),
+                     box(*xs(xo0, xpl), Y_BH1 - 0.01, y_fl, zt0, zt1)]
+        ends += [box(*xs(xo0, xbay), Y_HF + t, Y_CH0 - t, Z_BOT - 1, zlo),
                  box(*xs(xo0, xpl), Y_CH1 + t, y_fl, Z_BOT - 1, zlo),
                  box(*xs(xo0, xbay), Y_HF + t, Y_BH1, zhi, Z_TOP + 1),
                  box(*xs(xo0, xpl), Y_BH1 - 0.01, y_fl, zhi, Z_TOP + 1)]
@@ -376,8 +490,10 @@ def lightening():
 
 def make_outlet_gasket():
     """Espuma EPDM de 1 mm entre la carcasa y la boca de las aletas: puntas
-    de los rieles, borde de la base y borde del shroud."""
-    g = box(0, W, Y_OUT, 0, -4.0, H_T + LID_T)
+    de los rieles, borde de la base y borde del shroud. Con platinas, llega
+    hasta la lámina frontal y tapa toda la base."""
+    z0 = DD["Z_WALL"] if FIJ == "platinas" and DD["Z_WALL"] is not None else -4.0
+    g = box(0, W, Y_OUT, 0, z0, H_T + LID_T)
     g = g.cut(box(*X_IN, Y_OUT - 1, 1, 0, H_T))
     for x, z in MOUNT:
         g = g.cut(cyl_y(x, z, 4.5, Y_OUT - 1, 1))
@@ -396,6 +512,63 @@ def make_mount_screws():
     """Tornillos M4 x 20 de cabeza cilíndrica, de la carcasa a los rieles."""
     return [cyl_y(x, z, 7.0, Y_SEAT - 4.0, Y_SEAT).union(
             cyl_y(x, z, 4.0, Y_SEAT, Y_SEAT + 20.0)) for x, z in MOUNT]
+
+
+def make_platina(s, xf):
+    """Platina lateral de aluminio de 1/8" x 3/4" contra la cara de la placa
+    extrema en X = xf (s: sentido hacia afuera). Arriba, 2 avellanados para
+    M4 a la placa extrema; abajo, 2 ranuras verticales para los tornillos
+    moleteados a la carcasa."""
+    xo = xf + s * PL_T
+    p = box(xf, xo, PL_Y[0], PL_Y[1], PL_ZC - PL_W / 2, PL_ZC + PL_W / 2)
+    p = p.edges("|X").fillet(3.0)
+    for y in PL_HS_Y:
+        p = p.cut(cyl_x(y, PL_ZC, 4.4, xf - s, xo + s))
+        p = p.cut(cone_x(y, PL_ZC, 8.45, 4.4, xo + s * 0.025, xo - s * 2.0))
+    for y in PL_MOD_Y:
+        y0, y1 = y - PL_DOWN, y + PL_UP
+        slot = box(xf - s, xo + s, y0, y1, PL_ZC - 2.25, PL_ZC + 2.25)
+        for yy in (y0, y1):
+            slot = slot.union(cyl_x(yy, PL_ZC, 4.5, xf - s, xo + s))
+        p = p.cut(slot)
+    return p
+
+
+def make_csk_screws():
+    """Tornillos avellanados M4 x 10 (DIN 7991), de las platinas a las placas
+    extremas: [(lado, y, forma)]."""
+    out = []
+    for s, xf in PL_SIDES:
+        xo = xf + s * PL_T
+        for y in PL_HS_Y:
+            head = cone_x(y, PL_ZC, 8.0, 4.0, xo, xo - s * 2.0)
+            out.append((s, y, head.union(cyl_x(y, PL_ZC, 4.0, xo - s * 2.0, xo - s * 10.0))))
+    return out
+
+
+def make_thumb_screws():
+    """Tornillos moleteados M4 x 8 (tipo DIN 464, inoxidable), de las platinas
+    a los insertos de la carcasa; se aprietan a mano."""
+    dh, hh, dc, hc = TS_HEAD
+    out = []
+    for s, xf in PL_SIDES:
+        xo = xf + s * PL_T
+        for y in PL_MOD_Y:
+            sc = cyl_x(y, PL_ZC, dc, xo, xo + s * hc)
+            sc = sc.union(cyl_x(y, PL_ZC, dh, xo + s * hc, xo + s * (hc + hh))
+                          .faces(">X" if s > 0 else "<X").chamfer(0.8))
+            out.append(sc.union(cyl_x(y, PL_ZC, 4.0, xo, xo - s * 8.0)))
+    return out
+
+
+def make_inserts():
+    """Insertos roscados M4 de latón, termofijados en los extremos de la carcasa."""
+    out = []
+    for s, xf in PL_SIDES:
+        for y in PL_MOD_Y:
+            ins = cyl_x(y, PL_ZC, INS_D, xf, xf - s * INS_L)
+            out.append(ins.cut(cyl_x(y, PL_ZC, 4.0, xf + s, xf - s * (INS_L + 1))))
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -460,6 +633,16 @@ def make_carrier(xc):
     c = box(xc - S, xc + S, Y_CF, Y_F1, ZC - S, ZC + S)
     c = c.cut(box(xc - F / 2 - CC, xc + F / 2 + CC, Y_CF - 1, Y_F1 + 1,
                   ZC - F / 2 - CC, ZC + F / 2 + CC))
+    if COLLAR:
+        # Collar: centra el frente del portaventilador en la boca del
+        # alojamiento (arriba, fuera de la ranura del brazo)
+        co, cl = COLLAR
+        col = box(xc - S - co, xc + S + co, Y_CF, Y_CF + cl, ZC - S - co, ZC + S + co)
+        col = col.cut(box(xc - S + 0.01, xc + S - 0.01, Y_CF - 1, Y_CF + cl + 1,
+                          ZC - S + 0.01, ZC + S - 0.01))
+        col = col.cut(box(xc - SLOT_W, xc + SLOT_W, Y_CF - 1, Y_CF + cl + 1,
+                          ZC + S - 0.01, ZC + S + co + 1))
+        c = c.union(col)
 
     # Frente: rejilla de dedos, agujeros de los tornillos y paso del brazo
     bz = box(xc - BZ, xc + BZ, Y_CF - T_BZ, Y_CF, ZC - B - 3, ZC + B + 3)
@@ -593,6 +776,10 @@ def make_heatsink_ref(lid=True):
         hs = hs.union(make_lid_ref())
     for x, z in MOUNT:                       # rosca M4 en la punta del riel
         hs = hs.cut(cyl_y(x, z, 4.0, -1, 12))
+    if FIJ == "platinas":                    # rosca M4 en las caras de las placas extremas
+        for s, xf in PL_SIDES:
+            for y in PL_HS_Y:
+                hs = hs.cut(cyl_x(y, PL_ZC, 4.0, xf + s, xf - s * HS_TAP))
     return hs
 
 
@@ -625,7 +812,8 @@ COL = dict(hs=cq.Color(0.75, 0.77, 0.8, 0.6), car=cq.Color(0.3, 0.3, 0.33),
            fan=cq.Color(0.4, 0.4, 0.45), brd=cq.Color(0.1, 0.45, 0.2),
            hdr=cq.Color(0.95, 0.95, 0.92), rc=cq.Color(1, 0.85, 0.3),
            lead=cq.Color(0.85, 0.15, 0.1), sc=cq.Color(0.75, 0.75, 0.78),
-           lid=cq.Color(0.75, 0.25, 0.22, 0.6), wall=cq.Color(0.3, 0.5, 0.8, 0.6))
+           lid=cq.Color(0.75, 0.25, 0.22, 0.6), wall=cq.Color(0.3, 0.5, 0.8, 0.6),
+           pl=cq.Color(0.8, 0.82, 0.86), ins=cq.Color(0.8, 0.65, 0.3))
 HS_NAME = "ref_disipador_85mm" if DIS == "ref85" else "ref_disipador_superior_V1"
 
 
@@ -658,10 +846,10 @@ def arm_strain():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    if DD["Z_WALL"] is not None and Z_BOT < DD["Z_WALL"] + CLR_WALL - 1e-6:
-        sys.exit(f"La carcasa (Z {Z_BOT:.1f}) no le deja {CLR_WALL} mm a la pared")
+    if DD["Z_WALL"] is not None and Z_BOT < DD["Z_WALL"] + LUZ_PARED - 1e-6:
+        sys.exit(f"La carcasa (Z {Z_BOT:.1f}) no le deja {LUZ_PARED} mm a la pared")
     housing = make_housing()
-    gasket = make_outlet_gasket()
+    gasket = make_outlet_gasket() if EMP else None
     sep = DD["LOC"] is not None          # en el ensamble del usuario, el protector va aparte
     hs = make_heatsink_ref(lid=not sep)
     lid = make_lid_ref() if sep else None
@@ -675,17 +863,24 @@ def main():
     board_asm = union_all([board, ctrl] + headers)
     carriers = [make_carrier(xc) for xc in XC]
     fans = [make_fan(xc) for xc in XC]
-    fgks = [make_fan_gasket(xc) for xc in XC]
+    fgks = [make_fan_gasket(xc) for xc in XC] if EMP else []
     recs = [make_receptacle(xc) for xc in XC]
     leads = [make_lead(xc) for xc in XC]
     fscrews = [make_fan_screws(xc) for xc in XC]
+    plats = [make_platina(s, xf) for s, xf in PL_SIDES] if FIJ == "platinas" else []
+    cscrews = make_csk_screws() if plats else []
+    tscrews = make_thumb_screws() if plats else []
+    inserts = make_inserts() if plats else []
 
     parts = {
         "01_carcasa": housing,
         "02_portaventilador": carriers[0],
-        "03_empaque_ventilador": fgks[0],
-        "04_empaque_salida": gasket,
     }
+    if EMP:
+        parts["03_empaque_ventilador"] = fgks[0]
+        parts["04_empaque_salida"] = gasket
+    if plats:
+        parts["06_platina_lateral"] = plats[0]
     for name, wp in parts.items():
         cq.exporters.export(wp, os.path.join(OUT, f"{name}.step"))
     cq.exporters.export(board_asm, os.path.join(OUT, "05_tarjeta_ventiladores_ref.step"))
@@ -699,15 +894,25 @@ def main():
     if wall is not None:
         asm.add(wall, name="ref_pared_lamina_frontal", color=COL["wall"])
     asm.add(housing, name="carcasa", color=COL["car"])
-    asm.add(gasket, name="empaque_salida", color=COL["gk"])
+    if gasket is not None:
+        asm.add(gasket, name="empaque_salida", color=COL["gk"])
     asm.add(board, name="tarjeta_ventiladores_ref", color=COL["brd"])
     asm.add(ctrl, name="conector_controlador_ref", color=COL["hdr"])
     for k, s in enumerate(mscrews):
         asm.add(s, name=f"tornillo_M4x20_{k + 1}", color=COL["sc"])
+    for k, p in enumerate(plats):
+        asm.add(p, name=f"platina_lateral_{k + 1}", color=COL["pl"])
+    for k, (_, _, s) in enumerate(cscrews):
+        asm.add(s, name=f"tornillo_avellanado_M4x10_{k + 1}", color=COL["sc"])
+    for k, s in enumerate(tscrews):
+        asm.add(s, name=f"tornillo_moleteado_M4x8_{k + 1}", color=COL["sc"])
+    for k, s in enumerate(inserts):
+        asm.add(s, name=f"inserto_M4_{k + 1}", color=COL["ins"])
     for k, s in enumerate(bscrews):
         asm.add(s, name=f"tornillo_PT_3x8_{k + 1}", color=COL["sc"])
     for i, xc in enumerate(XC):
-        asm.add(fgks[i], name=f"empaque_ventilador_{i + 1}", color=COL["gk"])
+        if fgks:
+            asm.add(fgks[i], name=f"empaque_ventilador_{i + 1}", color=COL["gk"])
         asm.add(headers[i], name=f"conector_tarjeta_{i + 1}_ref", color=COL["hdr"])
         asm.add(carrier_assembly(i, xc))
     asm.save(MAIN_STEP)
@@ -738,6 +943,34 @@ def main():
         print(f"  Respecto al fondo de la caja: cara frontal de la carcasa "
               f"{Y_HF - DD['Y_BOTTOM']:+.1f} mm, manijas {Y_HDL0 - DD['Y_BOTTOM']:+.1f} mm "
               f"(negativo = por debajo)")
+    if DD["Z_WALL"] is not None and EMP:
+        zg = DD["Z_WALL"] if FIJ == "platinas" else -4.0
+        print(f"  Cara de entrada del disipador: la tapan la lámina frontal (Z {-BASE_T:.1f} "
+              f"... {DD['Z_WALL']:.1f}), el empaque de salida (Z {zg:.1f} ... "
+              f"{H_T + LID_T:.1f}) y la carcasa (Z {Z_BOT:.1f} ... {Z_TOP:.1f}, "
+              f"{Z_TOP - H_T - LID_T:.1f} mm más allá del protector; X {-X_PAD:.1f} ... "
+              f"{W + X_PAD:.1f})")
+    elif DD["Z_WALL"] is not None:
+        print(f"  Cara de entrada del disipador: la tapan la lámina frontal (Z {-BASE_T:.1f} "
+              f"... {DD['Z_WALL']:.1f}) y la carcasa (Z {Z_BOT:.1f} ... {Z_TOP:.1f}, "
+              f"{Z_TOP - H_T - LID_T:.1f} mm más allá del protector; X {-X_PAD:.1f} ... "
+              f"{W + X_PAD:.1f}), que asienta directo en la base, las placas extremas "
+              f"y el borde del protector, sin empaque (alivio de {ALIVIO:g} mm desde "
+              f"{ALIVIO:g} mm antes de la cara exterior del protector)")
+    if not EMP:
+        print(f"  Sin empaques. Apoyos rígidos del portaventilador: collar de "
+              f"{COLLAR[1]:g} mm en la boca y banda de {BANDA[1]:g} mm junto a la "
+              f"mampara ({BANDA[0]:g} mm por lado), anclaje del brazo en su ranura "
+              f"({SLOT_BANDA:g} mm por lado), quilla en su ranura (0.3 mm por lado), "
+              f"frente contra la carcasa y diente en el labio ({Y_T0 - Y_HF - LIP:.1f} mm "
+              f"de juego); luz del ventilador a la mampara {GK_T:g} mm")
+    if plats:
+        print(f"  Fijación: 2 platinas de aluminio de 1/8\" x 3/4\" x "
+              f"{PL_Y[1] - PL_Y[0]:.0f} mm, una en cada extremo (centro a Z {PL_ZC:g}); "
+              f"por platina, 2 avellanados M4 x 10 a la placa extrema (Y {PL_HS_Y[0]:g} "
+              f"y {PL_HS_Y[1]:g}, rosca de {HS_TAP:g} mm) y 2 moleteados M4 x 8 a "
+              f"insertos de la carcasa (Y {PL_MOD_Y[0]:g} y {PL_MOD_Y[1]:g}); ranuras: "
+              f"el módulo baja {PL_DOWN:g} mm y sube {PL_UP:g} mm")
     cb = carriers[0].val().BoundingBox()
     print(f"  Portaventilador: {cb.xlen:.1f} x {cb.ylen:.1f} x {cb.zlen:.1f} mm "
           f"(ancho x fondo x alto, con manija y pulsador)")
@@ -758,23 +991,66 @@ def main():
     # ---------------------------------------------------------------- revisión
     all_fscrews = union_all([s for ss in fscrews for s in ss])
     checks = [("carcasa/disipador", housing, hs_all),
-              ("carcasa/empaque_salida", housing, gasket),
-              ("empaque_salida/disipador", gasket, hs_all),
               ("tarjeta+conectores/carcasa", board_asm, housing)]
+    if gasket is not None:
+        checks += [("carcasa/empaque_salida", housing, gasket),
+                   ("empaque_salida/disipador", gasket, hs_all)]
     if wall is not None:
         checks += [("carcasa/pared", housing, wall),
                    ("tarjeta+conectores/pared", board_asm, wall),
-                   ("tornillos_tarjeta/pared", union_all(bscrews), wall),
-                   ("empaque_salida/pared", gasket, wall)]
+                   ("tornillos_tarjeta/pared", union_all(bscrews), wall)]
+        if gasket is not None:
+            checks.append(("empaque_salida/pared", gasket, wall))
     for k, sc in enumerate(mscrews):
         x, z = MOUNT[k]
         checks += [(f"tornillo_M4_{k+1}/carcasa", sc, housing),
-                   (f"tornillo_M4_{k+1}/disipador", sc, hs_all),
-                   (f"tornillo_M4_{k+1}/empaque", sc, gasket)]
+                   (f"tornillo_M4_{k+1}/disipador", sc, hs_all)]
+        if gasket is not None:
+            checks.append((f"tornillo_M4_{k+1}/empaque", sc, gasket))
         ring = cyl_y(x, z, 6.0, 0.5, Y_SEAT + 19.5).cut(cyl_y(x, z, 4.2, 0, 30))
         mat = ring.intersect(hs).val().Volume() / ring.val().Volume()
         if mat < 0.97:
             print(f"  AVISO tornillo_M4_{k+1}: solo {mat:.0%} de material en el riel")
+    if plats:
+        all_pl, all_ins = union_all(plats), union_all(inserts)
+        for k, p in enumerate(plats):
+            checks += [(f"platina_{k+1}/disipador", p, hs_all),
+                       (f"platina_{k+1}/carcasa", p, housing)]
+            if gasket is not None:
+                checks.append((f"platina_{k+1}/empaque_salida", p, gasket))
+            if wall is not None:
+                checks.append((f"platina_{k+1}/pared", p, wall))
+            # El módulo sube entre las platinas: cada platina, prolongada
+            # hacia abajo, no toca la carcasa
+            bb = p.val().BoundingBox()
+            checks.append((f"montaje_modulo_por_debajo/platina_{k+1}",
+                           box(bb.xmin, bb.xmax, Y_HF - 200, bb.ymax, bb.zmin, bb.zmax),
+                           housing))
+        for k, (s, y, sc) in enumerate(cscrews):
+            checks += [(f"tornillo_avellanado_{k+1}/platinas", sc, all_pl),
+                       (f"tornillo_avellanado_{k+1}/disipador", sc, hs_all),
+                       (f"tornillo_avellanado_{k+1}/carcasa", sc, housing)]
+            xf = 0.0 if s < 0 else W
+            ring = cyl_x(y, PL_ZC, 6.0, xf, xf - s * (HS_TAP + 1.5)).cut(
+                cyl_x(y, PL_ZC, 4.2, xf + s, xf - s * 20))
+            mat = ring.intersect(hs).val().Volume() / ring.val().Volume()
+            if mat < 0.97:
+                print(f"  AVISO tornillo_avellanado_{k+1}: solo {mat:.0%} de material "
+                      f"en la placa extrema")
+        for k, sc in enumerate(tscrews):
+            checks += [(f"tornillo_moleteado_{k+1}/platinas", sc, all_pl),
+                       (f"tornillo_moleteado_{k+1}/carcasa", sc, housing),
+                       (f"tornillo_moleteado_{k+1}/insertos", sc, all_ins),
+                       (f"tornillo_moleteado_{k+1}/disipador", sc, hs_all)]
+        for k, ins in enumerate(inserts):
+            checks.append((f"inserto_{k+1}/carcasa", ins, housing))
+            s, xf = PL_SIDES[k // len(PL_MOD_Y)]
+            y = PL_MOD_Y[k % len(PL_MOD_Y)]
+            ring = cyl_x(y, PL_ZC, INS_D + 5.0, xf, xf - s * (INS_L + 0.8)).cut(
+                cyl_x(y, PL_ZC, INS_D + 0.2, xf + s, xf - s * 20))
+            mat = ring.intersect(housing).val().Volume() / ring.val().Volume()
+            if mat < 0.97:
+                print(f"  AVISO inserto_{k+1}: solo {mat:.0%} de material alrededor")
     for k, sc in enumerate(bscrews):
         checks += [(f"tornillo_PT_{k+1}/carcasa", sc, housing),
                    (f"tornillo_PT_{k+1}/tarjeta+conectores", sc, board_asm)]
@@ -795,16 +1071,13 @@ def main():
 
     for i, xc in enumerate(XC):
         t = i + 1
-        car, fan, gk, rc, ld = carriers[i], fans[i], fgks[i], recs[i], leads[i]
+        car, fan, rc, ld = carriers[i], fans[i], recs[i], leads[i]
         fs = union_all(fscrews[i])
         kx0, kx1 = keel_x(xc)
         checks += [(f"carcasa/portaventilador_{t}", housing, car),
                    (f"carcasa/ventilador_{t}", housing, fan),
                    (f"carcasa/conector_portaventilador_{t}", housing, rc),
                    (f"carcasa/tornillos_ventilador_{t}", housing, fs),
-                   (f"empaque_{t}/carcasa", gk, housing),
-                   (f"empaque_{t}/ventilador_{t}", gk, fan),
-                   (f"empaque_{t}/portaventilador_{t}", gk, car),
                    (f"portaventilador_{t}/ventilador_{t}", car, fan),
                    (f"portaventilador_{t}/tornillos_ventilador", car, fs),
                    (f"portaventilador_{t}/conector", car, rc),
@@ -819,6 +1092,11 @@ def main():
                    (f"cable_{t}/tornillos_ventilador", ld, all_fscrews),
                    (f"cable_{t}/paso_de_aire", ld,
                     box(xc - F / 2, xc + F / 2, Y_F0, Y_F1, ZC - F / 2 + 0.05, ZC + F / 2))]
+        if fgks:
+            gk = fgks[i]
+            checks += [(f"empaque_{t}/carcasa", gk, housing),
+                       (f"empaque_{t}/ventilador_{t}", gk, fan),
+                       (f"empaque_{t}/portaventilador_{t}", gk, car)]
         if i + 1 < N:
             checks.append((f"portaventilador_{t}/portaventilador_{t+1}",
                            car, carriers[i + 1]))
@@ -831,6 +1109,12 @@ def main():
             box(xc - ARM_W / 2, xc + ARM_W / 2, Y_CF - 150, Y_F1, ZC + S, Z_ARM1 + dz),
             tooth(xc, dz).union(box(xc - ARM_W / 2, xc + ARM_W / 2, Y_T0 - 150, Y_T0 + 6,
                                     Z_ARM1 + dz - 0.01, Z_ARM1 + TOOTH_H + dz))])
+        if COLLAR:
+            co, cl = COLLAR
+            sweep = sweep.union(
+                box(xc - S - co, xc + S + co, Y_CF - 150, Y_CF + cl, ZC - S - co, ZC + S + co)
+                .cut(box(xc - SLOT_W, xc + SLOT_W, Y_CF - 151, Y_CF + cl + 1,
+                         ZC + S - 0.01, ZC + S + co + 1)))
         checks.append((f"montaje_portaventilador_{t}_por_el_frente", sweep, housing))
         if wall is not None:
             checks += [(f"portaventilador_{t}/pared", car, wall),
@@ -846,6 +1130,11 @@ def main():
     bad = 0
     for nm, a, b in checks:
         v = a.intersect(b).val().Volume()
+        if v > 0.01:
+            # Se repite con tolerancia difusa: descarta fallas del booleano
+            # cuando dos piezas solo se tocan (p. ej., el cable en la cara
+            # del conector)
+            v = min(v, a.intersect(b, tol=1e-4).val().Volume())
         if v > 0.01:
             bad += 1
             print(f"  INTERFERENCIA {nm}: {v:.3f} mm3")
