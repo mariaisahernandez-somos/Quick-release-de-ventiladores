@@ -19,11 +19,13 @@ Un solo ventilador por posición, sin antirretorno (como las versiones
 Disipadores (segundo argumento):
   ref85  El del informe térmico: 430 mm de ancho, rieles de borde de 12 mm,
          base de 11 mm. Es el de los STEP F58HS_QR_por_ventilador_<vent>.step.
-  OE     Disipador superior V1 del Ensamblaje OE (15-dic-2026): 435 mm de
-         ancho, 37 aletas horizontales de 3 mm a 11 mm de paso y 85 mm de
+  OE     Disipador superior V1 del Ensamblaje OE, versión de 480 mm (segunda
+         versión del 15-dic-2026): 480 mm de ancho, 37 aletas de 3 mm a
+         12.25 mm de paso (8 mm de la placa extrema a la primera) y 85 mm de
          alto, base de 10 mm, placas extremas de 10 mm y protector de 1.2 mm
          sobre las puntas. El aire entra por la cara de abajo del disipador.
-         Bajo esa cara, del lado de la base, baja la lámina frontal. La
+         Bajo esa cara, del lado de la base, baja la lámina frontal (una
+         placa plana de 50 mm de alto). La
          carcasa tapa toda la cara de entrada: va de la lámina frontal (0.5 mm
          de luz) a 2 mm más allá del protector (con 80 mm, el eje de los
          ventiladores se corre 7.5 mm hacia el poste). Se sujeta con platinas
@@ -63,8 +65,8 @@ Sistema de coordenadas del modelo (mm), el mismo de los conceptos anteriores:
   X = a lo largo de la fila de ventiladores (0 ... ancho del disipador)
   Y = dirección del aire (+Y entra a las aletas). Boca de las aletas en Y = 0.
   Z = perpendicular a la base del disipador. Raíz de las aletas en Z = 0.
-  En el Ensamblaje OE: x = Y - 13.72 (x es la vertical, hacia arriba),
-  y = -42.45 - Z (hacia el poste) y z = 1214.7 - X.
+  En el Ensamblaje OE: x = Y - 37.53 (x es la vertical, hacia arriba),
+  y = -42.45 - Z (hacia el poste) y z = 1216.9 - X.
 
 Uso:
   python3 generar_qr_por_ventilador.py 9WPA0612P4G001      # 5 de 60x60x25
@@ -98,6 +100,8 @@ CATALOGO = {
 # Y_BOTTOM el fondo de la caja. SOBRE_PROT es lo que la carcasa pasa del
 # protector hacia el poste. FIJACION: "tornillos" (4 M4 por debajo, a las
 # puntas de los rieles) o "platinas" (laterales, a las placas extremas).
+# FIN_GAP0 es la luz de la placa extrema a la primera aleta (sin FIN_GAP0,
+# las aletas se reparten con luces iguales entre los rieles).
 # EMPAQUES=False quita el empaque de cada ventilador y el de salida: la
 # carcasa asienta directo en el disipador y el portaventilador se ubica en
 # puntos rígidos (banda de centrado, collar, frente y diente).
@@ -106,11 +110,11 @@ DISIPADORES = {
                   FIN_T=1.5, FIN_PITCH=18.5, L_HS=200.0, X_PAD=0.0, LOC=None,
                   Z_WALL=None, SOBRE_PROT=1.0, FIJACION="tornillos",
                   nombre="disipador del informe térmico"),
-    "OE": dict(W=435.0, H_T=85.0, BASE_T=10.0, LID_T=1.2, RAIL_W=10.0,
-               FIN_T=3.0, FIN_PITCH=11.0, L_HS=290.0, X_PAD=1.5,
-               LOC=(-13.7191, -42.4515, 1214.7), Z_WALL=-8.8, LUZ_PARED=0.5,
-               WALL_BOX=(-1.0, 436.0, -90.0, 0.0, -10.0, -8.8),
-               Z_POLE=106.2, Y_BOTTOM=-90.0, SOBRE_PROT=2.0,
+    "OE": dict(W=480.0, H_T=85.0, BASE_T=10.0, LID_T=1.2, RAIL_W=10.0,
+               FIN_T=3.0, FIN_PITCH=12.25, FIN_GAP0=8.0, L_HS=290.0, X_PAD=1.5,
+               LOC=(-37.5253, -42.4515, 1216.8987), Z_WALL=-8.8, LUZ_PARED=0.5,
+               WALL_BOX=(20.0, 460.0, -50.0, 0.0, -10.0, -8.8),
+               Z_POLE=106.2, Y_BOTTOM=-50.0, SOBRE_PROT=2.0,
                FIJACION="platinas", PL_ZC=23.0, EMPAQUES=False,
                TORNILLO_VENT="M4x10",
                nombre="Disipador superior V1 del Ensamblaje OE"),
@@ -829,10 +833,15 @@ def make_heatsink_ref(lid=True):
     hs = hs.union(box(0, RAIL_W, 0, L_HS, 0, H_T))
     hs = hs.union(box(W - RAIL_W, W, 0, L_HS, 0, H_T))
     inner = X_IN[1] - X_IN[0]
-    n = int(round((inner - (FIN_PITCH - FIN_T)) / FIN_PITCH))
-    gap = (inner - n * FIN_T) / (n + 1)
-    for i in range(n):
-        x = X_IN[0] + gap + i * (FIN_T + gap)
+    g0 = DD.get("FIN_GAP0")                  # luz de la placa extrema a la primera aleta
+    if g0 is None:                           # aletas repartidas con luces iguales
+        n = int(round((inner - (FIN_PITCH - FIN_T)) / FIN_PITCH))
+        gap = (inner - n * FIN_T) / (n + 1)
+        xs = [X_IN[0] + gap + i * (FIN_T + gap) for i in range(n)]
+    else:                                    # aletas al paso, desde g0
+        n = int(round((inner - 2 * g0 - FIN_T) / FIN_PITCH)) + 1
+        xs = [X_IN[0] + g0 + i * FIN_PITCH for i in range(n)]
+    for x in xs:
         hs = hs.union(box(x, x + FIN_T, 0, L_HS, 0, H_T))
     if lid:
         hs = hs.union(make_lid_ref())
